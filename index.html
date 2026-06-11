@@ -217,6 +217,33 @@
   }
 
   /* ── QUIZ ── */
+  .quiz-tabs {
+    display: flex;
+    background: #ffffff0a;
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 1.25rem;
+  }
+  .quiz-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.6rem 0.4rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-align: center;
+  }
+  .quiz-tab.active {
+    background: var(--accent-blue);
+    color: #fff;
+  }
+
   .quiz-question {
     background: var(--card);
     border: 1px solid var(--card-border);
@@ -232,7 +259,15 @@
     color: var(--accent-purple);
     margin-bottom: 0.5rem;
   }
-  .quiz-prompt { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .quiz-prompt { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem; line-height: 1.5; }
+  .quiz-prompt u {
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent-blue);
+    padding: 0 10px;
+    display: inline-block;
+    min-width: 80px;
+    text-align: center;
+  }
   .quiz-sub { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
 
   .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
@@ -253,22 +288,6 @@
   .quiz-opt.correct { background: #22c55e22; border-color: var(--accent-green); color: var(--accent-green); }
   .quiz-opt.wrong   { background: #ef444422; border-color: var(--accent-red);   color: var(--accent-red); }
   .quiz-opt:disabled { cursor: default; }
-
-  .quiz-fill-wrap { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
-  .quiz-fill-input {
-    flex: 1;
-    background: #ffffff0a;
-    border: 1.5px solid var(--card-border);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.95rem;
-    padding: 0.65rem 0.9rem;
-    border-radius: 10px;
-    outline: none;
-  }
-  .quiz-fill-input:focus { border-color: var(--accent-blue); }
-  .quiz-fill-input.correct { border-color: var(--accent-green); }
-  .quiz-fill-input.wrong   { border-color: var(--accent-red); }
 
   .quiz-feedback {
     font-size: 0.88rem;
@@ -316,8 +335,9 @@
     border-radius: 12px;
     padding: 1.1rem 1.25rem;
     margin-bottom: 0.75rem;
+    position: relative;
   }
-  .weak-card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .weak-card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; padding-right: 30px; }
   .weak-word { font-size: 1.1rem; font-weight: 700; }
   .weak-miss { background: var(--accent-orange); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
   .weak-korean { font-size: 1rem; font-weight: 700; color: #c4b5fd; margin-bottom: 0.2rem; }
@@ -325,6 +345,19 @@
   .weak-usage { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.3rem; }
   .weak-example { font-size: 0.85rem; font-style: italic; color: #cbd5e1; }
   .weak-example b { color: var(--accent-blue); font-style: normal; }
+  .weak-remove {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    border-radius: 4px;
+  }
+  .weak-remove:hover { color: var(--accent-red); background: #ffffff10; }
 
   /* ── DASHBOARD ── */
   .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
@@ -407,6 +440,25 @@
   .modal-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
   .modal-btns { display: flex; gap: 0.75rem; justify-content: center; }
 
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-blue);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
   /* ── RESPONSIVE ── */
   @media (max-width: 480px) {
     .quiz-options { grid-template-columns: 1fr; }
@@ -485,12 +537,18 @@
       <div style="display:flex; flex-direction:column; gap:0.6rem">
         <button class="btn btn-blue" onclick="startQuiz('en-ko')">English → Korean (Multiple Choice)</button>
         <button class="btn btn-blue" onclick="startQuiz('ko-en')">Korean → English (Multiple Choice)</button>
-        <button class="btn btn-blue" onclick="startQuiz('fill')">Fill in the Blank</button>
+        <button class="btn btn-blue" onclick="startQuiz('fill')">Fill in the Blank (Multiple Choice)</button>
         <button class="btn btn-ghost" onclick="startQuiz('mixed')">Mixed (All Types)</button>
       </div>
     </div>
 
     <div id="quiz-active" style="display:none">
+      <div class="quiz-tabs">
+        <button class="quiz-tab" id="tab-en-ko" onclick="switchQuizType('en-ko')">EN → KO</button>
+        <button class="quiz-tab" id="tab-ko-en" onclick="switchQuizType('ko-en')">KO → EN</button>
+        <button class="quiz-tab" id="tab-fill" onclick="switchQuizType('fill')">Fill Blank</button>
+      </div>
+
       <div class="quiz-score-bar">
         <span class="score-pill" id="q-score-pill">0 / 0</span>
         <span id="q-progress-text">Question 1 of 44</span>
@@ -506,10 +564,6 @@
       </div>
 
       <div class="quiz-options" id="q-options"></div>
-      <div class="quiz-fill-wrap" id="q-fill-wrap" style="display:none">
-        <input class="quiz-fill-input" id="q-fill-input" placeholder="Type the missing word…" autocomplete="off" />
-        <button class="btn btn-blue" id="q-fill-submit" onclick="submitFill()">Check</button>
-      </div>
 
       <div class="quiz-feedback" id="q-feedback" style="display:none"></div>
       <button class="btn btn-ghost" id="q-next-btn" style="display:none; width:100%" onclick="nextQuizQuestion()">Next Question →</button>
@@ -583,6 +637,8 @@
 
 </main>
 
+<div id="toast">Removed from weak words</div>
+
 <!-- ═══════════════ RESET MODAL ═══════════════ -->
 <div class="modal-overlay" id="reset-modal">
   <div class="modal-box">
@@ -600,50 +656,50 @@
 //  DATA
 // ═══════════════════════════════════════════════════
 const VOCAB = [
-  { w:"credential",    ko:"자격증명",         en:"official proof of qualifications",                   note:"used to verify identity or qualifications",          ex:'Please submit your {credentials} before the interview.' },
-  { w:"probation",     ko:"수습기간",          en:"trial period for new employees",                     note:"often 3–6 months after hiring",                      ex:'She is currently on {probation} and will be reviewed next month.' },
-  { w:"subordinate",   ko:"부하직원",          en:"a person under someone's authority",                 note:"used in formal workplace hierarchy",                  ex:'He delegated the task to his {subordinate}.' },
-  { w:"tenure",        ko:"재직기간",          en:"length of time in a position",                       note:"often used for long-term employment",                 ex:'After ten years of {tenure}, she was promoted to director.' },
-  { w:"compensation",  ko:"보상",              en:"payment or reward for work or loss",                 note:"covers salary, benefits, or damages",                 ex:'The {compensation} package includes health insurance.' },
-  { w:"minutes",       ko:"회의록",            en:"official written record of a meeting",               note:"always plural in this usage",                         ex:'Please review the {minutes} from last Tuesday\'s meeting.' },
-  { w:"venue",         ko:"개최 장소",         en:"the place where an event is held",                   note:"used for events, conferences, meetings",              ex:'The {venue} for the annual conference has been confirmed.' },
-  { w:"premises",      ko:"사업장 / 구내",     en:"the land and buildings of a business",               note:"formal/legal term for a location",                    ex:'No smoking is permitted on the {premises}.' },
-  { w:"cubicle",       ko:"칸막이 사무실",     en:"a small partitioned workspace in an office",         note:"common in open-plan offices",                         ex:'Each employee has their own {cubicle} in the open office.' },
-  { w:"clause",        ko:"조항",              en:"a section within a legal document or contract",      note:"specific provision within a contract",                ex:'Review the termination {clause} before signing.' },
-  { w:"provision",     ko:"규정",              en:"a condition or requirement in a document",           note:"broader than clause; covers rules/policies",          ex:'The {provision} requires 30 days\' written notice.' },
-  { w:"consent",       ko:"동의",              en:"agreement or permission",                            note:"required for legal or ethical actions",               ex:'You must obtain written {consent} before proceeding.' },
-  { w:"deficit",       ko:"적자",              en:"a shortfall; spending exceeds income",               note:"opposite of surplus",                                 ex:'The company reported a budget {deficit} for the third quarter.' },
-  { w:"invoice",       ko:"청구서",            en:"a bill sent to a client for goods or services",      note:"issued after delivery of service",                    ex:'Please send the {invoice} to our accounting department.' },
-  { w:"audit",         ko:"회계감사",          en:"official examination of financial records",          note:"conducted internally or by a third party",            ex:'The company passed the external {audit} with no issues.' },
-  { w:"fiscal",        ko:"회계상의",          en:"relating to government or company finance",          note:"used with year, policy, quarter",                     ex:'The {fiscal} year ends on December 31st.' },
-  { w:"demographic",   ko:"인구통계집단",      en:"a segment of the population defined by characteristics", note:"used in marketing, research",                    ex:'Our target {demographic} is professionals aged 25–40.' },
-  { w:"freight",       ko:"화물",              en:"goods transported in bulk",                          note:"by ship, plane, or truck",                            ex:'The {freight} arrived at the warehouse on schedule.' },
-  { w:"recipient",     ko:"수취인",            en:"a person who receives something",                    note:"used for mail, awards, payments",                     ex:'The {recipient} of the award gave a short speech.' },
-  { w:"quotation",     ko:"견적서",            en:"an estimated price offered by a supplier",           note:"more formal than 'quote'",                            ex:'We received three {quotations} and chose the lowest bid.' },
-  { w:"tender",        ko:"입찰",              en:"a formal bid to supply goods or services",           note:"used in government and B2B procurement",              ex:'The construction {tender} closes on Friday.' },
-  { w:"proceeds",      ko:"판매수익금",        en:"money received from a sale or event",                note:"always plural",                                       ex:'The {proceeds} from the event will go to charity.' },
-  { w:"waive",         ko:"면제하다",          en:"to voluntarily give up a right or requirement",      note:"formal/legal context",                                ex:'The company agreed to {waive} the late fee this time.' },
-  { w:"expedite",      ko:"촉진하다",          en:"to speed up a process or delivery",                  note:"used in logistics and project management",            ex:'Can you {expedite} the shipment to meet the deadline?' },
-  { w:"reimbursement", ko:"비용환급",          en:"repayment of expenses already paid",                 note:"common in travel and HR",                             ex:'Submit your receipts to receive {reimbursement}.' },
-  { w:"amend",         ko:"개정하다",          en:"to make changes to a document or law",               note:"formal editing of contracts/policies",                ex:'The board voted to {amend} the company policy.' },
-  { w:"endorse",       ko:"지지하다",          en:"to officially approve or support",                   note:"used in business, banking, politics",                 ex:'The manager {endorsed} the new budget proposal.' },
-  { w:"incur",         ko:"초래하다 (부정적 결과)", en:"to become subject to something negative",       note:"always used with costs, debts, penalties",            ex:'Failing to comply will {incur} a financial penalty.' },
-  { w:"reimburse",     ko:"환급하다",          en:"to repay someone for money they spent",              note:"used in HR and accounting",                           ex:'The company will {reimburse} all travel expenses.' },
-  { w:"comprehensive", ko:"포괄적인",          en:"covering everything; thorough",                      note:"used to describe plans, reports, coverage",           ex:'We offer a {comprehensive} benefits package.' },
-  { w:"tentative",     ko:"잠정적인 / 임시의", en:"not final; subject to change",                       note:"used for schedules, plans, agreements",               ex:'The meeting is {tentatively} scheduled for Thursday.' },
-  { w:"substantial",   ko:"상당한",            en:"large in size, amount, or importance",               note:"used to emphasize significance",                      ex:'The merger led to {substantial} cost savings.' },
-  { w:"prominent",     ko:"저명한",            en:"well-known and important",                           note:"used for people, positions, locations",               ex:'She is a {prominent} figure in the finance industry.' },
-  { w:"complimentary", ko:"무료의",            en:"given free of charge",                               note:"also means 'expressing praise' — context matters",    ex:'Guests receive {complimentary} breakfast every morning.' },
-  { w:"respective",    ko:"각각의",            en:"belonging separately to each",                       note:"used to match items in a list",                       ex:'Each department submitted their {respective} reports.' },
-  { w:"adjacent",      ko:"인접한",            en:"next to or near something",                          note:"used for locations and rooms",                        ex:'The conference room is {adjacent} to the main lobby.' },
-  { w:"feasible",      ko:"실행 가능한",       en:"possible and practical to do",                       note:"used to evaluate plans or options",                   ex:'The team assessed whether the proposal was {feasible}.' },
-  { w:"allocate",      ko:"할당하다",          en:"to distribute resources for a purpose",              note:"used in budgeting and project planning",              ex:'The manager {allocated} additional funds to the R&D team.' },
-  { w:"facilitate",    ko:"촉진하다",          en:"to make a process easier",                           note:"used in management and coordination",                 ex:'The new software will {facilitate} communication across teams.' },
-  { w:"designate",     ko:"지정하다",          en:"to officially assign a role or title",               note:"used in HR, policy, and planning",                    ex:'She was {designated} as the project lead.' },
-  { w:"retain",        ko:"유지하다",          en:"to keep or continue to have",                        note:"used for employees, data, customers",                 ex:'The company implemented strategies to {retain} top talent.' },
-  { w:"subsidiary",    ko:"자회사",            en:"a company owned or controlled by a parent company", note:"used in corporate structure",                         ex:'The {subsidiary} operates independently in the Asian market.' },
-  { w:"streamline",    ko:"효율화하다",        en:"to make a process simpler and more efficient",       note:"used in operations and management",                   ex:'We need to {streamline} the approval process.' },
-  { w:"reconcile",     ko:"대조하다 / 조정하다", en:"to compare records and resolve differences",       note:"used in accounting and conflict resolution",          ex:'Accountants {reconcile} bank statements at month-end.' }
+  { w:"credential", ko:"자격증명", en:"official proof of qualifications", note:"used to verify identity or qualifications", exs:["Applicants must provide valid credentials, including a degree certificate and two professional references, before the hiring process can proceed.","The security consultant's credentials were verified by the compliance team prior to granting access to the server room.","Without the proper credentials, contractors will not be permitted to enter the restricted area of the facility."] },
+  { w:"probation", ko:"수습기간", en:"trial period for new employees", note:"often 3–6 months after hiring", exs:["All newly hired employees are subject to a three-month probation period, during which performance is formally evaluated.","She was informed that her probation would be extended by one month due to an incomplete onboarding checklist.","The terms of his probation require him to meet weekly with his supervisor and submit progress reports."] },
+  { w:"subordinate", ko:"부하직원", en:"a person under someone's authority", note:"used in formal workplace hierarchy", exs:["The regional manager delegated the client presentation to a subordinate who had direct experience with the account.","Effective leaders communicate expectations clearly to their subordinates and provide constructive feedback regularly.","A subordinate raised concerns about the revised budget during the department meeting, prompting a full review."] },
+  { w:"tenure", ko:"재직기간", en:"length of time in a position", note:"often used for long-term employment", exs:["During her tenure as chief financial officer, the company reduced operating costs by nearly twenty percent.","Employees with a tenure of five or more years are eligible for the extended retirement contribution plan.","The outgoing director reflected on his tenure and highlighted the international expansion as his greatest achievement."] },
+  { w:"compensation", ko:"보상", en:"payment or reward for work or loss", note:"covers salary, benefits, or damages", exs:["The compensation package offered to senior analysts includes base salary, performance bonuses, and stock options.","Employees who work on public holidays are entitled to additional compensation under the current labor agreement.","Following the equipment failure, the vendor offered full compensation for the resulting production delays."] },
+  { w:"minutes", ko:"회의록", en:"official written record of a meeting", note:"always plural in this usage", exs:["The secretary distributed the minutes from last week's board meeting to all department heads by end of day.","According to the minutes, the proposed merger was discussed but no formal resolution was passed.","Please review the minutes carefully and notify the chairperson of any corrections before Friday."] },
+  { w:"venue", ko:"개최 장소", en:"the place where an event is held", note:"used for events, conferences, meetings", exs:["The organizing committee has secured a downtown convention center as the venue for the annual shareholders' meeting.","Due to unexpected renovations, the venue for the product launch was changed with two weeks' notice.","When selecting a venue, consider capacity, accessibility, and proximity to major transportation hubs."] },
+  { w:"premises", ko:"사업장 / 구내", en:"the land and buildings of a business", note:"formal/legal term for a location", exs:["All visitors must sign in at the reception desk upon entering the premises and wear an identification badge at all times.","The lease agreement stipulates that the tenant is responsible for maintaining the cleanliness of the premises.","Unauthorized use of company equipment on the premises is a violation of the employee code of conduct."] },
+  { w:"cubicle", ko:"칸막이 사무실", en:"a small partitioned workspace in an office", note:"common in open-plan offices", exs:["Each cubicle in the new office is equipped with dual monitors, ergonomic seating, and a lockable storage unit.","The open-plan layout replaced traditional cubicles to encourage cross-departmental collaboration.","Employees were asked to clear their cubicles by Friday in preparation for the upcoming office relocation."] },
+  { w:"clause", ko:"조항", en:"a section within a legal document or contract", note:"specific provision within a contract", exs:["The non-disclosure clause in the agreement prohibits either party from sharing proprietary information with third parties.","Legal counsel advised the client to negotiate the termination clause before signing the service contract.","A penalty clause was added to the vendor agreement to address repeated delays in delivery."] },
+  { w:"provision", ko:"규정", en:"a condition or requirement in a document", note:"broader than clause; covers rules/policies", exs:["The provision requiring 60 days' written notice prior to contract termination was added during the most recent amendment.","Under the new policy provision, remote employees must be available during core business hours in their local time zone.","The auditors flagged a provision in the partnership agreement that conflicted with current regulatory requirements."] },
+  { w:"consent", ko:"동의", en:"agreement or permission", note:"required for legal or ethical actions", exs:["Written consent from the client must be obtained before any changes are made to the agreed scope of work.","The data privacy policy requires explicit consent before personal information can be used for marketing purposes.","Consent to the terms and conditions must be recorded and stored in accordance with the compliance framework."] },
+  { w:"deficit", ko:"적자", en:"a shortfall; spending exceeds income", note:"opposite of surplus", exs:["The company reported a significant budget deficit in the third quarter, prompting an emergency review of expenditures.","To address the trade deficit, the government introduced new incentives for domestic manufacturers.","Management approved a short-term loan to cover the operational deficit while the new revenue strategy is implemented."] },
+  { w:"invoice", ko:"청구서", en:"a bill sent to a client for goods or services", note:"issued after delivery of service", exs:["The accounting department processes all invoices within 30 days of receipt, provided the supporting documentation is complete.","An invoice for the consulting services rendered in October was submitted to the client on the first of November.","Please ensure the invoice number, date, and itemized charges are clearly stated before submitting for approval."] },
+  { w:"audit", ko:"회계감사", en:"official examination of financial records", note:"conducted internally or by a third party", exs:["The external audit confirmed that the company's financial statements were prepared in accordance with international standards.","Following a routine audit, the compliance team identified several discrepancies in the expense reporting system.","All departments are required to prepare documentation in advance of the annual internal audit scheduled for next month."] },
+  { w:"fiscal", ko:"회계상의", en:"relating to government or company finance", note:"used with year, policy, quarter", exs:["The board approved the revised budget for the upcoming fiscal year at yesterday's quarterly meeting.","Strong revenue growth in the second half helped offset the losses recorded earlier in the fiscal year.","The government announced new fiscal measures aimed at stimulating investment in the manufacturing sector."] },
+  { w:"demographic", ko:"인구통계집단", en:"a segment of the population defined by characteristics", note:"used in marketing, research", exs:["Market research revealed that the primary demographic for the product is working professionals between the ages of 28 and 45.","The advertising campaign was redesigned to appeal to a younger demographic following a shift in consumer trends.","Understanding the local demographic is essential when determining the placement and pricing strategy for new branches."] },
+  { w:"freight", ko:"화물", en:"goods transported in bulk", note:"by ship, plane, or truck", exs:["The freight was held at customs for three days pending the submission of the required import documentation.","Rising fuel costs have led several logistics firms to increase their freight charges for international shipments.","The contract specifies that freight costs for returns are the responsibility of the purchasing company."] },
+  { w:"recipient", ko:"수취인", en:"a person who receives something", note:"used for mail, awards, payments", exs:["The recipient of the Employee of the Year award was recognized for consistently exceeding performance targets.","All recipients of the travel grant must submit a detailed expense report within two weeks of returning.","The invoice must clearly identify the recipient's billing address and account reference number."] },
+  { w:"quotation", ko:"견적서", en:"an estimated price offered by a supplier", note:"more formal than 'quote'", exs:["The procurement team requested quotations from at least three vendors before making a purchasing decision.","Our quotation is valid for 30 days from the date of issue and is subject to change thereafter.","After reviewing the submitted quotations, the committee selected the proposal that offered the best value for cost."] },
+  { w:"tender", ko:"입찰", en:"a formal bid to supply goods or services", note:"used in government and B2B procurement", exs:["The city council invited tenders for the construction of a new public transportation hub in the central district.","Companies interested in the project must submit a tender by the deadline stated in the official announcement.","The winning tender was awarded to the firm that demonstrated both technical competence and cost efficiency."] },
+  { w:"proceeds", ko:"판매수익금", en:"money received from a sale or event", note:"always plural", exs:["The proceeds from the asset sale will be reinvested in the company's research and development division.","All proceeds from the charity auction were donated to organizations supporting workforce development programs.","The CFO confirmed that the proceeds from the bond issuance would be used to retire existing long-term debt."] },
+  { w:"waive", ko:"면제하다", en:"to voluntarily give up a right or requirement", note:"formal/legal context", exs:["The client requested that the agency waive the setup fee in exchange for signing a 24-month service agreement.","The HR department agreed to waive the standard documentation requirement for employees affected by the system outage.","In exceptional circumstances, the committee has the authority to waive certain eligibility criteria for applicants."] },
+  { w:"expedite", ko:"촉진하다", en:"to speed up a process or delivery", note:"used in logistics and project management", exs:["The operations manager asked the supplier to expedite the delivery to prevent a disruption in the production schedule.","An additional processing fee applies if you wish to expedite your application for priority review.","The team worked overtime to expedite the final audit report before the end of the fiscal quarter."] },
+  { w:"reimbursement", ko:"비용환급", en:"repayment of expenses already paid", note:"common in travel and HR", exs:["Employees must submit all receipts within 14 days to qualify for reimbursement of travel and accommodation expenses.","The reimbursement policy covers economy-class airfare and reasonable hotel costs for approved business trips.","After the project was cancelled, the client requested reimbursement for the advance payment already transferred."] },
+  { w:"amend", ko:"개정하다", en:"to make changes to a document or law", note:"formal editing of contracts/policies", exs:["The board voted unanimously to amend the bylaws to reflect the company's new governance structure.","Both parties agreed to amend the original contract to extend the delivery deadline by 30 days.","Legal counsel was instructed to amend the non-compete clause before the revised agreement was circulated."] },
+  { w:"endorse", ko:"지지하다", en:"to officially approve or support", note:"used in business, banking, politics", exs:["The trade association publicly endorsed the proposed regulation, citing its potential to improve industry standards.","Before the policy is implemented, it must be formally endorsed by the executive committee.","Several prominent investors endorsed the startup's expansion plan following the successful funding round."] },
+  { w:"incur", ko:"초래하다 (부정적 결과)", en:"to become subject to something negative", note:"always used with costs, debts, penalties", exs:["Failure to return the leased equipment on time will cause the lessee to incur additional daily charges.","The company incurred significant legal fees as a result of the prolonged contract dispute.","Any modifications made outside the approved scope of work will incur extra costs billed to the client directly."] },
+  { w:"reimburse", ko:"환급하다", en:"to repay someone for money they spent", note:"used in HR and accounting", exs:["The company will reimburse employees for all pre-approved expenses submitted with valid receipts.","Customers who were overcharged due to a billing error will be reimbursed within five to seven business days.","The vendor agreed to reimburse the client for the defective units that were returned after the quality inspection."] },
+  { w:"comprehensive", ko:"포괄적인", en:"covering everything; thorough", note:"used to describe plans, reports, coverage", exs:["The consultant delivered a comprehensive analysis of the company's supply chain vulnerabilities and proposed remediation steps.","New hires are required to complete a comprehensive onboarding program covering policy, systems, and compliance training.","The insurance plan offers comprehensive coverage including dental, vision, and mental health services."] },
+  { w:"tentative", ko:"잠정적인 / 임시의", en:"not final; subject to change", note:"used for schedules, plans, agreements", exs:["A tentative agreement has been reached between the two parties, pending final approval from the legal team.","The launch date remains tentative, as the product is still undergoing quality assurance testing.","Management shared a tentative schedule for the office relocation, noting that dates may shift depending on contractor availability."] },
+  { w:"substantial", ko:"상당한", en:"large in size, amount, or importance", note:"used to emphasize significance", exs:["The acquisition resulted in substantial savings for the parent company by eliminating redundant operational costs.","There is substantial evidence in the financial records to support a full investigation by the audit committee.","The new distribution agreement is expected to generate substantial revenue growth within the first fiscal year."] },
+  { w:"prominent", ko:"저명한", en:"well-known and important", note:"used for people, positions, locations", exs:["A prominent industry analyst presented findings on emerging market trends at the international business forum.","The company placed a prominent disclaimer at the top of the contract to ensure all parties noted the amendment.","She became a prominent voice in discussions about corporate governance reform following the publication of her report."] },
+  { w:"complimentary", ko:"무료의", en:"given free of charge", note:"also means 'expressing praise' — context matters", exs:["All registered conference attendees will receive complimentary access to the networking reception on the opening evening.","The hotel provided complimentary airport transfers for guests staying a minimum of three nights.","As an apology for the delay, the customer service team offered a complimentary upgrade on the next order."] },
+  { w:"respective", ko:"각각의", en:"belonging separately to each", note:"used to match items in a list", exs:["Department heads are responsible for reviewing and approving budget submissions from their respective teams.","Each vendor must submit documentation to their respective regional office before the application deadline.","The two executives signed the agreement on behalf of their respective organizations at the conclusion of the summit."] },
+  { w:"adjacent", ko:"인접한", en:"next to or near something", note:"used for locations and rooms", exs:["The new meeting room is adjacent to the executive offices and can accommodate up to 20 participants.","The company leased the warehouse adjacent to its manufacturing plant to expand its storage capacity.","Employees who park in areas adjacent to the loading zone will be subject to a fine under the updated facilities policy."] },
+  { w:"feasible", ko:"실행 가능한", en:"possible and practical to do", note:"used to evaluate plans or options", exs:["The engineering team assessed whether it was feasible to complete the infrastructure upgrade before the end of the quarter.","Given the current budget constraints, a full system overhaul is not feasible until the next fiscal year.","Management asked the project lead to present a feasible timeline for deployment at next month's strategy meeting."] },
+  { w:"allocate", ko:"할당하다", en:"to distribute resources for a purpose", note:"used in budgeting and project planning", exs:["The finance committee agreed to allocate an additional 15 percent of the annual budget to technology infrastructure.","Project managers must clearly allocate responsibilities among team members before the kickoff meeting.","Resources were allocated based on each department's projected workload for the upcoming quarter."] },
+  { w:"facilitate", ko:"촉진하다", en:"to make a process easier", note:"used in management and coordination", exs:["The new platform is designed to facilitate real-time collaboration between remote teams across multiple time zones.","The moderator's role is to facilitate productive discussion without influencing the direction of the negotiation.","Revised procedures were introduced to facilitate faster processing of client reimbursement requests."] },
+  { w:"designate", ko:"지정하다", en:"to officially assign a role or title", note:"used in HR, policy, and planning", exs:["The company designated a senior compliance officer to oversee the implementation of the new data protection policy.","Each floor of the building has a designated emergency coordinator responsible for evacuation procedures.","Employees must use only the designated parking areas indicated in the facilities management handbook."] },
+  { w:"retain", ko:"유지하다", en:"to keep or continue to have", note:"used for employees, data, customers", exs:["To retain high-performing employees, the company introduced a revised compensation structure with long-term incentive plans.","All financial records must be retained for a minimum of seven years in accordance with regulatory requirements.","The firm retained its position as the top-rated provider in the annual client satisfaction survey."] },
+  { w:"subsidiary", ko:"자회사", en:"a company owned or controlled by a parent company", note:"used in corporate structure", exs:["The parent company announced that its subsidiary in Southeast Asia had exceeded revenue targets for the third consecutive year.","The subsidiary operates under its own brand but adheres to the financial reporting standards of the parent corporation.","As part of the restructuring plan, two underperforming subsidiaries will be merged into a single regional entity."] },
+  { w:"streamline", ko:"효율화하다", en:"to make a process simpler and more efficient", note:"used in operations and management", exs:["The new automated workflow was introduced to streamline the invoice approval process and reduce processing time.","Management hired a consultant to help streamline operations across three departments that had overlapping responsibilities.","The updated system streamlines the onboarding experience by consolidating all required forms into a single digital portal."] },
+  { w:"reconcile", ko:"대조하다 / 조정하다", en:"to compare records and resolve differences", note:"used in accounting and conflict resolution", exs:["The accounting team reconciles all bank statements at the end of each month to ensure there are no discrepancies.","Before closing the fiscal year, finance staff must reconcile accounts payable records with vendor invoices.","The auditor was unable to reconcile the figures reported in the quarterly statement with the underlying transaction data."] }
 ];
 
 // ═══════════════════════════════════════════════════
@@ -672,24 +728,20 @@ function shuffle(arr) {
   return a;
 }
 
+function getRandomEx(v) {
+  return v.exs[Math.floor(Math.random() * v.exs.length)];
+}
+
 function highlightWord(ex, word) {
-  // Match the word (and common inflections) case-insensitively
   const base = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // Match {word} placeholders first
-  let result = ex.replace(/\{([^}]+)\}/g, (_, m) => `<b>${m}</b>`);
-  // If no placeholder was found, try to highlight the word directly
-  if (!result.includes('<b>')) {
-    result = result.replace(new RegExp(`(${base}\\w*)`, 'i'), '<b>$1</b>');
-  }
-  return result;
+  return ex.replace(new RegExp(`(${base}\\w*)`, 'i'), '<b>$1</b>');
 }
 
 function getWeightedDeck() {
-  // Words with more misses appear more often
   const deck = [];
   VOCAB.forEach(v => {
     const m = STATE.misses[v.w] || 0;
-    const count = 1 + Math.min(m, 4); // max 5x weight
+    const count = 1 + Math.min(m, 4);
     for (let i = 0; i < count; i++) deck.push(v);
   });
   return shuffle(deck);
@@ -701,6 +753,13 @@ function dedupeConsecutive(arr) {
     if (i === 0 || arr[i].w !== arr[i-1].w) out.push(arr[i]);
   }
   return out;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 1500);
 }
 
 // ═══════════════════════════════════════════════════
@@ -741,7 +800,7 @@ function renderFC() {
   document.getElementById('fc-korean').textContent = v.ko;
   document.getElementById('fc-english').textContent = v.en;
   document.getElementById('fc-usage').textContent = v.note;
-  document.getElementById('fc-example').innerHTML = highlightWord(v.ex, v.w);
+  document.getElementById('fc-example').innerHTML = highlightWord(getRandomEx(v), v.w);
 
   const showBadge = misses >= 2;
   ['fc-miss-badge','fc-miss-badge-back'].forEach(id => {
@@ -750,12 +809,10 @@ function renderFC() {
     el.textContent = `Missed ${misses}×`;
   });
 
-  // Reset flip
   fcFlipped = false;
   document.getElementById('card-inner').classList.remove('flipped');
   document.getElementById('fc-action-btns').style.display = 'none';
 
-  // Progress
   const pct = Math.round((fcIndex / fcDeck.length) * 100);
   document.getElementById('fc-progress').style.width = pct + '%';
   document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
@@ -767,7 +824,6 @@ function flipCard() {
   fcFlipped = !fcFlipped;
   document.getElementById('card-inner').classList.toggle('flipped', fcFlipped);
   document.getElementById('fc-action-btns').style.display = fcFlipped ? 'flex' : 'none';
-  // Mark as tested
   const v = fcDeck[fcIndex];
   if (v) STATE.tested[v.w] = true;
   saveState();
@@ -803,7 +859,8 @@ let quizQuestions = [];
 let quizIndex = 0;
 let quizCorrect = 0;
 let quizAnswered = false;
-let lastQuizType = 'mixed';
+let lastQuizType = 'en-ko';
+let isMixedMode = false;
 
 function showQuizSetup() {
   document.getElementById('quiz-setup').style.display = '';
@@ -835,12 +892,16 @@ function buildOneQuestion(v, qtype) {
     return { type:'ko-en', prompt: v.ko, sub: v.en, correct: v.w, options: opts, vocab: v };
   }
   // fill
-  const blank = v.ex.replace(/\{([^}]+)\}/g, '______');
-  return { type:'fill', prompt: blank, sub:'', correct: v.w, options: [], vocab: v };
+  const ex = getRandomEx(v);
+  const blanked = ex.replace(new RegExp(v.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'), '<u>________</u>');
+  const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.w);
+  const opts = shuffle([v.w, ...wrongs]);
+  return { type:'fill', prompt: blanked, sub:'', correct: v.w, options: opts, vocab: v };
 }
 
 function startQuiz(type) {
-  lastQuizType = type;
+  isMixedMode = (type === 'mixed');
+  lastQuizType = isMixedMode ? 'mixed' : type;
   quizQuestions = buildQuestions(type);
   quizIndex = 0;
   quizCorrect = 0;
@@ -851,10 +912,27 @@ function startQuiz(type) {
   renderQuizQuestion();
 }
 
+function switchQuizType(newType) {
+  if (isMixedMode) isMixedMode = false;
+  lastQuizType = newType;
+  // Replace only the current question
+  const currentVocab = quizQuestions[quizIndex].vocab;
+  quizQuestions[quizIndex] = buildOneQuestion(currentVocab, newType);
+  renderQuizQuestion();
+}
+
 function renderQuizQuestion() {
   quizAnswered = false;
   const q = quizQuestions[quizIndex];
   const total = quizQuestions.length;
+
+  // Update tabs
+  document.querySelectorAll('.quiz-tab').forEach(t => t.classList.remove('active'));
+  if (!isMixedMode) {
+    const tabId = 'tab-' + q.type;
+    const tab = document.getElementById(tabId);
+    if (tab) tab.classList.add('active');
+  }
 
   document.getElementById('q-score-pill').textContent = `${quizCorrect} / ${quizIndex}`;
   document.getElementById('q-progress-text').textContent = `Question ${quizIndex + 1} of ${total}`;
@@ -862,39 +940,24 @@ function renderQuizQuestion() {
 
   const typeLabels = { 'en-ko':'English → Korean', 'ko-en':'Korean → English', 'fill':'Fill in the Blank' };
   document.getElementById('q-type-badge').textContent = typeLabels[q.type] || '';
-  document.getElementById('q-prompt').textContent = q.prompt;
+  document.getElementById('q-prompt').innerHTML = q.prompt;
   document.getElementById('q-sub').textContent = q.sub;
 
   document.getElementById('q-feedback').style.display = 'none';
   document.getElementById('q-next-btn').style.display = 'none';
 
   const optsEl = document.getElementById('q-options');
-  const fillWrap = document.getElementById('q-fill-wrap');
-
-  if (q.type === 'fill') {
-    optsEl.style.display = 'none';
-    fillWrap.style.display = 'flex';
-    const inp = document.getElementById('q-fill-input');
-    inp.value = '';
-    inp.className = 'quiz-fill-input';
-    inp.disabled = false;
-    document.getElementById('q-fill-submit').disabled = false;
-    setTimeout(() => inp.focus(), 50);
-  } else {
-    optsEl.style.display = 'grid';
-    fillWrap.style.display = 'none';
-    optsEl.innerHTML = '';
-    q.options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'quiz-opt';
-      btn.textContent = opt;
-      btn.onclick = () => answerMC(btn, opt, q);
-      optsEl.appendChild(btn);
-    });
-  }
+  optsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuiz(btn, opt, q);
+    optsEl.appendChild(btn);
+  });
 }
 
-function answerMC(btn, chosen, q) {
+function answerQuiz(btn, chosen, q) {
   if (quizAnswered) return;
   quizAnswered = true;
   STATE.tested[q.vocab.w] = true;
@@ -910,24 +973,7 @@ function answerMC(btn, chosen, q) {
   });
 
   showFeedback(correct, q);
-}
-
-function submitFill() {
-  if (quizAnswered) return;
-  const inp = document.getElementById('q-fill-input');
-  const val = inp.value.trim().toLowerCase();
-  const q = quizQuestions[quizIndex];
-  const correct = val === q.correct.toLowerCase();
-  quizAnswered = true;
-  STATE.tested[q.vocab.w] = true;
-  if (!correct) STATE.misses[q.vocab.w] = (STATE.misses[q.vocab.w] || 0) + 1;
-  else quizCorrect++;
-  saveState();
-
-  inp.classList.add(correct ? 'correct' : 'wrong');
-  inp.disabled = true;
-  document.getElementById('q-fill-submit').disabled = true;
-  showFeedback(correct, q);
+  setTimeout(nextQuizQuestion, 1200);
 }
 
 function showFeedback(correct, q) {
@@ -935,13 +981,13 @@ function showFeedback(correct, q) {
   fb.style.display = '';
   fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
   fb.textContent = correct
-    ? `✓ Correct! "${q.correct}" — ${q.vocab.en}`
-    : `✗ The answer is "${q.correct}" — ${q.vocab.en}`;
-  document.getElementById('q-next-btn').style.display = '';
+    ? `✓ Correct! "${q.correct}"`
+    : `✗ The answer is "${q.correct}"`;
   document.getElementById('q-score-pill').textContent = `${quizCorrect} / ${quizIndex + 1}`;
 }
 
 function nextQuizQuestion() {
+  if (!quizAnswered) return; // Prevent manual skip if auto-advancing
   quizIndex++;
   if (quizIndex >= quizQuestions.length) {
     finishQuiz();
@@ -959,7 +1005,6 @@ function finishQuiz() {
   document.getElementById('r-label').textContent = pct >= 80 ? '🎉 Excellent work!' : pct >= 60 ? '👍 Good effort!' : '📚 Keep practicing!';
   document.getElementById('r-breakdown').textContent = `${pct}% correct`;
 
-  // Save session
   const typeLabels = { 'en-ko':'EN→KO', 'ko-en':'KO→EN', 'fill':'Fill', 'mixed':'Mixed' };
   STATE.sessions.unshift({ date: new Date().toLocaleDateString(), score: quizCorrect, total, type: typeLabels[lastQuizType] || lastQuizType });
   if (STATE.sessions.length > 5) STATE.sessions.length = 5;
@@ -975,14 +1020,15 @@ function renderWeak() {
     .sort((a, b) => (STATE.misses[b.w] || 0) - (STATE.misses[a.w] || 0));
 
   if (missed.length === 0) {
-    list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:2rem">No weak words yet. Start studying!</div>';
+    list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:2rem">No weak words — great work!</div>';
     return;
   }
 
   list.innerHTML = missed.map(v => {
     const m = STATE.misses[v.w] || 0;
     return `
-      <div class="weak-card">
+      <div class="weak-card" id="weak-card-${v.w}">
+        <button class="weak-remove" onclick="removeWeak('${v.w}')" title="Remove from list">✕</button>
         <div class="weak-card-header">
           <span class="weak-word">${v.w}</span>
           <span class="weak-miss">Missed ${m}×</span>
@@ -990,9 +1036,16 @@ function renderWeak() {
         <div class="weak-korean">${v.ko}</div>
         <div class="weak-english">${v.en}</div>
         <div class="weak-usage">📌 ${v.note}</div>
-        <div class="weak-example">${highlightWord(v.ex, v.w)}</div>
+        <div class="weak-example">${highlightWord(v.exs[0], v.w)}</div>
       </div>`;
   }).join('');
+}
+
+function removeWeak(word) {
+  STATE.misses[word] = 0;
+  saveState();
+  showToast('Removed from weak words');
+  renderWeak();
 }
 
 // ═══════════════════════════════════════════════════
@@ -1048,7 +1101,7 @@ function doSearch() {
       <div class="search-korean">${v.ko}</div>
       <div class="search-english">${v.en}</div>
       <div class="search-usage">📌 ${v.note}</div>
-      <div class="search-example">${highlightWord(v.ex, v.w)}</div>
+      <div class="search-example">${highlightWord(v.exs[0], v.w)}</div>
     </div>`).join('');
 }
 
@@ -1078,11 +1131,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft')  prevCard();
   if (e.key === '1' && fcFlipped) markCard(true);
   if (e.key === '2' && fcFlipped) markCard(false);
-});
-
-// Quiz fill-in enter key
-document.getElementById('q-fill-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') submitFill();
 });
 
 // ═══════════════════════════════════════════════════
