@@ -296,6 +296,8 @@
   .quiz-opt.correct { background: #22c55e22 !important; border-color: var(--accent-green) !important; color: var(--accent-green) !important; }
   .quiz-opt.wrong   { background: #ef444422 !important; border-color: var(--accent-red) !important; color: var(--accent-red) !important; }
   .quiz-opt:disabled { cursor: default; }
+  /* FIX: Remove browser focus outline */
+  .quiz-opt:focus { outline: none !important; box-shadow: none !important; }
 
   .quiz-feedback {
     font-size: 0.88rem;
@@ -708,7 +710,7 @@ const VOCAB = [
   { w:"adjacent", ko:"인접한", en:"next to or near something", note:"used for locations and rooms", exs:["The new meeting room is adjacent to the executive offices and can accommodate up to 20 participants.","The company leased the warehouse adjacent to its manufacturing plant to expand its storage capacity.","Employees who park in areas adjacent to the loading zone will be subject to a fine under the updated facilities policy."] },
   { w:"feasible", ko:"실행 가능한", en:"possible and practical to do", note:"used to evaluate plans or options", exs:["The engineering team assessed whether it was feasible to complete the infrastructure upgrade before the end of the quarter.","Given the current budget constraints, a full system overhaul is not feasible until the next fiscal year.","Management asked the project lead to present a feasible timeline for deployment at next month's strategy meeting."] },
   { w:"allocate", ko:"할당하다", en:"to distribute resources for a purpose", note:"used in budgeting and project planning", exs:["The finance committee agreed to allocate an additional 15 percent of the annual budget to technology infrastructure.","Project managers must clearly allocate responsibilities among team members before the kickoff meeting.","Resources were allocated based on each department's projected workload for the upcoming quarter."] },
-  { w:"facilitate", ko:"촉진하다", en:"to make a process easier", note:"used in management and coordination", exs:["The new platform is designed to facilitate real-time collaboration between remote teams across multiple time zones.","The moderator's role is to facilitate productive discussion without influencing the direction of the negotiation.","Revised procedures were introduced to facilitate faster processing of client reimbursement requests."] },
+  { w:"facilitate", ko:"촉진하다", en:"to make a process easier", note:"used in management and coordination", exs:["The platform is designed to facilitate real-time collaboration between remote teams across multiple time zones.","The moderator's role is to facilitate productive discussion without influencing the direction of the negotiation.","Revised procedures were introduced to facilitate faster processing of client reimbursement requests."] },
   { w:"designate", ko:"지정하다", en:"to officially assign a role or title", note:"used in HR, policy, and planning", exs:["The company designated a senior compliance officer to oversee the implementation of the new data protection policy.","Each floor of the building has a designated emergency coordinator responsible for evacuation procedures.","Employees must use only the designated parking areas indicated in the facilities management handbook."] },
   { w:"retain", ko:"유지하다", en:"to keep or continue to have", note:"used for employees, data, customers", exs:["To retain high-performing employees, the company introduced a revised compensation structure with long-term incentive plans.","All financial records must be retained for a minimum of seven years in accordance with regulatory requirements.","The firm retained its position as the top-rated provider in the annual client satisfaction survey."] },
   { w:"subsidiary", ko:"자회사", en:"a company owned or controlled by a parent company", note:"used in corporate structure", exs:["The parent company announced that its subsidiary in Southeast Asia had exceeded revenue targets for the third consecutive year.","The subsidiary operates under its own brand but adheres to the financial reporting standards of the parent corporation.","As part of the restructuring plan, two underperforming subsidiaries will be merged into a single regional entity."] },
@@ -733,37 +735,37 @@ const VOCAB = [
   { w:"detrimental", ko:"해로운 / 손해가 되는", en:"causing harm or damage", note:"formal; used to describe negative effects on business, health, or performance", exs:["Repeated delays in delivery had a detrimental effect on the company's reputation with long-term clients.","The report concluded that the proposed policy change would be detrimental to small and mid-sized businesses.","Ignoring cybersecurity vulnerabilities can be detrimental to both operational continuity and client trust."] },
   { w:"prospective", ko:"잠재적인 / 장래의", en:"expected or likely to happen in the future; potential", note:"common in sales, HR, and finance — 'prospective client,' 'prospective employee,' 'prospective buyer'", exs:["The sales team prepared a tailored proposal for a prospective client in the healthcare sector.","All prospective employees must undergo a background check before a formal offer of employment is issued.","The company hosted an open day to introduce prospective investors to its new product line and growth strategy."] },
   // CONFUSABLE PAIRS
-  { type:"confusable", w:"stationary vs stationery", ko:"움직이지 않는 vs 문구류", en:"fixed in position vs office supplies", note:"Spelling: -ary (fixed) vs -ery (paper)",
+  { type:"confusable_pair", w:"stationary vs stationery", ko:"움직이지 않는 vs 문구류", en:"fixed in position vs office supplies", note:"Spelling: -ary (fixed) vs -ery (paper)",
     pair: [
       { w:"stationary", ko:"움직이지 않는", en:"Not moving or fixed in position", ex:"The conveyor belt remained stationary during the maintenance inspection." },
       { w:"stationery", ko:"문구류 (편지지, 사무용품)", en:"Office writing and paper supplies", ex:"The office manager placed an order for stationery before the end of the quarter." }
     ]
   },
-  { type:"confusable", w:"elicit vs illicit", ko:"이끌어내다 vs 불법적인", en:"draw out vs unlawful", note:"Sound: similar; Meaning: positive/neutral vs negative",
+  { type:"confusable_pair", w:"elicit vs illicit", ko:"이끌어내다 vs 불법적인", en:"draw out vs unlawful", note:"Sound: similar; Meaning: positive/neutral vs negative",
     pair: [
       { w:"elicit", ko:"이끌어내다", en:"To draw out a response, answer, or reaction", ex:"The employee survey elicited candid feedback about internal communication gaps." },
       { w:"illicit", ko:"불법적인", en:"Unlawful or not sanctioned by authority", ex:"The investigation revealed illicit transactions buried within the company's financial records." }
     ]
   },
-  { type:"confusable", w:"allusion vs illusion", ko:"간접적 언급 vs 착각 / 환상", en:"indirect reference vs false impression", note:"Origin: allude vs illude",
+  { type:"confusable_pair", w:"allusion vs illusion", ko:"간접적 언급 vs 착각 / 환상", en:"indirect reference vs false impression", note:"Origin: allude vs illude",
     pair: [
       { w:"allusion", ko:"간접적 언급", en:"An indirect reference to something", ex:"The chairman's remarks included a clear allusion to the possibility of a merger in the coming year." },
       { w:"illusion", ko:"착각 / 환상", en:"A false or misleading impression of reality", ex:"The short-term revenue spike created an illusion of growth that masked underlying structural problems." }
     ]
   },
-  { type:"confusable", w:"assure vs ensure", ko:"확신시키다 vs 확실히 하다", en:"tell someone confidently vs make certain", note:"Object: assure (person) vs ensure (result)",
+  { type:"confusable_pair", w:"assure vs ensure", ko:"확신시키다 vs 확실히 하다", en:"tell someone confidently vs make certain", note:"Object: assure (person) vs ensure (result)",
     pair: [
       { w:"assure", ko:"확신시키다 (사람에게)", en:"To tell someone something confidently to remove doubt", ex:"The project manager assured the client that all deliverables would be completed before the agreed deadline." },
       { w:"ensure", ko:"확실히 하다 (결과를)", en:"To make certain that something will happen", ex:"Please ensure all submitted documents are signed and dated before forwarding them to the legal department." }
     ]
   },
-  { type:"confusable", w:"precede vs proceed", ko:"앞서다 vs 진행하다", en:"come before vs continue", note:"Order: precede (before) vs proceed (forward)",
+  { type:"confusable_pair", w:"precede vs proceed", ko:"앞서다 vs 진행하다", en:"come before vs continue", note:"Order: precede (before) vs proceed (forward)",
     pair: [
       { w:"precede", ko:"앞서다 / 선행하다", en:"To come before something in time or order", ex:"A mandatory safety briefing will precede the factory tour for all visiting personnel." },
       { w:"proceed", ko:"진행하다 / 계속하다", en:"To begin or continue a course of action", ex:"Once the contract is countersigned, both parties may proceed with the agreed implementation schedule." }
     ]
   },
-  { type:"confusable", w:"discreet vs discrete", ko:"신중한 vs 별개의", en:"careful/tactful vs separate/distinct", note:"Meaning: discreet (secret) vs discrete (different)",
+  { type:"confusable_pair", w:"discreet vs discrete", ko:"신중한 vs 별개의", en:"careful/tactful vs separate/distinct", note:"Meaning: discreet (secret) vs discrete (different)",
     pair: [
       { w:"discreet", ko:"신중한 / 조심스러운", en:"Careful and tactful, especially about sensitive matters", ex:"HR staff are expected to handle all employee complaints in a discreet and professional manner." },
       { w:"discrete", ko:"별개의 / 분리된", en:"Individually separate and distinct", ex:"The project is divided into three discrete phases, each with its own budget and milestone review." }
@@ -798,7 +800,7 @@ function shuffle(arr) {
 }
 
 function getRandomEx(v) {
-  if (v.type === 'confusable') return v.pair[0].ex;
+  if (v.type === 'confusable_pair') return v.pair[0].ex;
   return v.exs[Math.floor(Math.random() * v.exs.length)];
 }
 
@@ -872,7 +874,7 @@ function renderFC() {
   const confusableEl = document.getElementById('fc-content-confusable');
   const confusableSplit = document.getElementById('fc-confusable-split');
 
-  if (v.type === 'confusable') {
+  if (v.type === 'confusable_pair') {
     standardEl.style.display = 'none';
     confusableEl.style.display = 'block';
     confusableSplit.innerHTML = v.pair.map(p => `
@@ -960,7 +962,8 @@ function showQuizSetup() {
 }
 
 function buildQuestions(type) {
-  const deck = shuffle(VOCAB);
+  // FIX: Filter out confusable pairs from the question pool
+  const deck = shuffle(VOCAB.filter(v => v.type !== 'confusable_pair'));
   return deck.map(v => {
     let qtype = type;
     if (type === 'mixed') {
@@ -972,40 +975,23 @@ function buildQuestions(type) {
 }
 
 function buildOneQuestion(v, qtype) {
-  if (v.type === 'confusable') {
-    // For confusables, we test one of the two words
-    const p = v.pair[Math.floor(Math.random() * 2)];
-    const other = v.pair.find(x => x.w !== p.w);
-    const distractors = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 2).map(x => (qtype === 'en-ko' ? x.ko : x.w));
-    
-    if (qtype === 'en-ko') {
-      const opts = shuffle([p.ko, other.ko, ...distractors]);
-      return { type:'en-ko', prompt: p.w, sub:'', correct: p.ko, options: opts, vocab: v };
-    }
-    if (qtype === 'ko-en') {
-      const opts = shuffle([p.w, other.w, ...distractors]);
-      return { type:'ko-en', prompt: p.ko, sub: p.en, correct: p.w, options: opts, vocab: v };
-    }
-    // fill
-    const blanked = p.ex.replace(new RegExp(p.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'), '<u>________</u>');
-    const opts = shuffle([p.w, other.w, ...distractors]);
-    return { type:'fill', prompt: blanked, sub:'', correct: p.w, options: opts, vocab: v };
-  }
+  // FIX: Filter out confusable pairs from distractor choices
+  const distractorPool = VOCAB.filter(x => x.w !== v.w && x.type !== 'confusable_pair');
 
   if (qtype === 'en-ko') {
-    const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.ko);
+    const wrongs = shuffle(distractorPool).slice(0, 3).map(x => x.ko);
     const opts = shuffle([v.ko, ...wrongs]);
     return { type:'en-ko', prompt: v.w, sub:'', correct: v.ko, options: opts, vocab: v };
   }
   if (qtype === 'ko-en') {
-    const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.w);
+    const wrongs = shuffle(distractorPool).slice(0, 3).map(x => x.w);
     const opts = shuffle([v.w, ...wrongs]);
     return { type:'ko-en', prompt: v.ko, sub: v.en, correct: v.w, options: opts, vocab: v };
   }
   // fill
   const ex = getRandomEx(v);
   const blanked = ex.replace(new RegExp(v.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'), '<u>________</u>');
-  const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.w);
+  const wrongs = shuffle(distractorPool).slice(0, 3).map(x => x.w);
   const opts = shuffle([v.w, ...wrongs]);
   return { type:'fill', prompt: blanked, sub:'', correct: v.w, options: opts, vocab: v };
 }
@@ -1062,11 +1048,14 @@ function renderQuizQuestion() {
   optsEl.innerHTML = '';
   q.options.forEach(opt => {
     const btn = document.createElement('button');
-    btn.className = 'quiz-opt'; // Clear any previous correct/wrong classes
+    btn.className = 'quiz-opt';
     btn.textContent = opt;
     btn.onclick = () => answerQuiz(btn, opt, q);
     optsEl.appendChild(btn);
   });
+  
+  // FIX: Explicitly blur to remove persistent focus border
+  if (document.activeElement) document.activeElement.blur();
 }
 
 function answerQuiz(btn, chosen, q) {
@@ -1153,7 +1142,7 @@ function renderWeak() {
         <div class="weak-korean">${v.ko}</div>
         <div class="weak-english">${v.en}</div>
         <div class="weak-usage">📌 ${v.note}</div>
-        <div class="weak-example">${highlightWord(v.type === 'confusable' ? v.pair[0].ex : v.exs[0], v.w)}</div>
+        <div class="weak-example">${highlightWord(v.type === 'confusable_pair' ? v.pair[0].ex : v.exs[0], v.w)}</div>
       </div>`;
   }).join('');
 }
@@ -1218,7 +1207,7 @@ function doSearch() {
       <div class="search-korean">${v.ko}</div>
       <div class="search-english">${v.en}</div>
       <div class="search-usage">📌 ${v.note || ''}</div>
-      <div class="search-example">${highlightWord(v.type === 'confusable' ? v.pair[0].ex : v.exs[0], v.w)}</div>
+      <div class="search-example">${highlightWord(v.type === 'confusable_pair' ? v.pair[0].ex : v.exs[0], v.w)}</div>
     </div>`).join('');
 }
 
