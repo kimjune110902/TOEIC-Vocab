@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TOEIC Business Vocabulary Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #111827;
+    --card: #1e1e2e;
+    --card-border: #2d2d44;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-orange: #f97316;
+    --accent-blue: #3b82f6;
+    --accent-purple: #a855f7;
+    --nav-bg: #161625;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--accent-blue);
+    padding: 0.75rem 0.5rem;
+    margin-right: 0.5rem;
+    white-space: nowrap;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: #ffffff12; color: var(--text); }
+  .nav-btn.active { background: #3b82f620; color: var(--accent-blue); }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    padding: 1.5rem 1rem 3rem;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.25rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.6rem; }
+
+  /* ── CARD ── */
+  .card-wrap {
+    perspective: 1200px;
+    width: 100%;
+    min-height: 340px;
+    cursor: pointer;
+    margin-bottom: 1.25rem;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .card-face.back { transform: rotateY(180deg); align-items: flex-start; text-align: left; justify-content: flex-start; padding-top: 1.5rem; }
+
+  .card-word {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+  }
+  .card-hint { font-size: 0.82rem; color: var(--text-muted); }
+  .card-korean { font-size: 1.4rem; font-weight: 700; color: #c4b5fd; margin-bottom: 0.4rem; }
+  .card-english { font-size: 1rem; color: var(--text); margin-bottom: 0.75rem; }
+  .card-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.2rem; }
+  .card-usage { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .card-example { font-size: 0.9rem; font-style: italic; color: #cbd5e1; line-height: 1.55; }
+  .card-example b { color: var(--accent-blue); font-style: normal; }
+
+  .miss-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--accent-orange);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    z-index: 2;
+  }
+
+  /* ── CARD CONTROLS ── */
+  .card-controls {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.65rem 1.4rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-green { background: var(--accent-green); color: #fff; }
+  .btn-red   { background: var(--accent-red);   color: #fff; }
+  .btn-blue  { background: var(--accent-blue);  color: #fff; }
+  .btn-ghost { background: #ffffff14; color: var(--text); }
+  .btn-sm { font-size: 0.8rem; padding: 0.45rem 1rem; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  .card-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .card-nav button {
+    background: #ffffff14;
+    border: none;
+    color: var(--text);
+    font-size: 1.1rem;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .card-nav button:disabled { opacity: 0.3; cursor: default; }
+
+  .keyboard-hint {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.75rem;
+  }
+  kbd {
+    background: #ffffff18;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.72rem;
+    font-family: inherit;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    background: #ffffff14;
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent-blue);
+    transition: width 0.3s;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-question {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .quiz-type-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-purple);
+    margin-bottom: 0.5rem;
+  }
+  .quiz-prompt { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .quiz-sub { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+  .quiz-opt {
+    background: #ffffff0a;
+    border: 1.5px solid var(--card-border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: #ffffff18; border-color: var(--accent-blue); }
+  .quiz-opt.correct { background: #22c55e22; border-color: var(--accent-green); color: var(--accent-green); }
+  .quiz-opt.wrong   { background: #ef444422; border-color: var(--accent-red);   color: var(--accent-red); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-fill-wrap { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+  .quiz-fill-input {
+    flex: 1;
+    background: #ffffff0a;
+    border: 1.5px solid var(--card-border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    outline: none;
+  }
+  .quiz-fill-input:focus { border-color: var(--accent-blue); }
+  .quiz-fill-input.correct { border-color: var(--accent-green); }
+  .quiz-fill-input.wrong   { border-color: var(--accent-red); }
+
+  .quiz-feedback {
+    font-size: 0.88rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+  }
+  .quiz-feedback.correct { background: #22c55e22; color: var(--accent-green); }
+  .quiz-feedback.wrong   { background: #ef444422; color: var(--accent-red); }
+
+  .quiz-score-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .score-pill {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 99px;
+    padding: 0.3rem 0.9rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  /* ── RESULTS ── */
+  .result-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+  }
+  .result-score { font-size: 3rem; font-weight: 800; color: var(--accent-blue); }
+  .result-label { font-size: 1rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .result-breakdown { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  /* ── WEAK WORDS ── */
+  .weak-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .weak-card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .weak-word { font-size: 1.1rem; font-weight: 700; }
+  .weak-miss { background: var(--accent-orange); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .weak-korean { font-size: 1rem; font-weight: 700; color: #c4b5fd; margin-bottom: 0.2rem; }
+  .weak-english { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+  .weak-usage { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+  .weak-example { font-size: 0.85rem; font-style: italic; color: #cbd5e1; }
+  .weak-example b { color: var(--accent-blue); font-style: normal; }
+
+  /* ── DASHBOARD ── */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .dash-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.1rem;
+  }
+  .dash-num { font-size: 2rem; font-weight: 800; }
+  .dash-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .dash-green { color: var(--accent-green); }
+  .dash-red   { color: var(--accent-red); }
+  .dash-blue  { color: var(--accent-blue); }
+  .dash-orange{ color: var(--accent-orange); }
+
+  .session-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #ffffff0a;
+    font-size: 0.88rem;
+  }
+  .session-row:last-child { border-bottom: none; }
+
+  /* ── SEARCH ── */
+  .search-input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--card-border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    outline: none;
+    margin-bottom: 1.25rem;
+  }
+  .search-input:focus { border-color: var(--accent-blue); }
+  .search-result {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .search-word { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .search-korean { font-size: 1.1rem; font-weight: 700; color: #c4b5fd; margin-bottom: 0.3rem; }
+  .search-english { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+  .search-usage { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .search-example { font-size: 0.88rem; font-style: italic; color: #cbd5e1; }
+  .search-example b { color: var(--accent-blue); font-style: normal; }
+  .search-empty { text-align: center; color: var(--text-muted); padding: 2rem; }
+
+  /* ── RESET ── */
+  .reset-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #ffffff0a; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #00000088;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal-box h3 { margin-bottom: 0.75rem; }
+  .modal-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .modal-btns { display: flex; gap: 0.75rem; justify-content: center; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .dash-grid { grid-template-columns: 1fr 1fr; }
+    .card-word { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">TOEIC Vocab</div>
+  <button class="nav-btn active" data-view="flashcard">Flashcards</button>
+  <button class="nav-btn" data-view="quiz">Quiz</button>
+  <button class="nav-btn" data-view="weak">Weak Words</button>
+  <button class="nav-btn" data-view="dashboard">Dashboard</button>
+  <button class="nav-btn" data-view="search">Search</button>
+</nav>
+
+<main>
+
+  <!-- ═══════════════ FLASHCARD VIEW ═══════════════ -->
+  <div class="view active" id="view-flashcard">
+    <h2>Flashcard Mode</h2>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="fc-progress" style="width:0%"></div>
+    </div>
+
+    <div class="card-wrap" id="card-wrap" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face front" id="card-front">
+          <div class="miss-badge" id="fc-miss-badge" style="display:none"></div>
+          <div class="card-word" id="fc-word"></div>
+          <div class="card-hint">Click or press <kbd>Space</kbd> to reveal</div>
+        </div>
+        <div class="card-face back" id="card-back">
+          <div class="miss-badge" id="fc-miss-badge-back" style="display:none"></div>
+          <div class="card-label">Korean</div>
+          <div class="card-korean" id="fc-korean"></div>
+          <div class="card-label">English Meaning</div>
+          <div class="card-english" id="fc-english"></div>
+          <div class="card-label">Usage Note</div>
+          <div class="card-usage" id="fc-usage"></div>
+          <div class="card-label">Example</div>
+          <div class="card-example" id="fc-example"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-controls" id="fc-action-btns" style="display:none">
+      <button class="btn btn-green" onclick="markCard(true)">Got it ✓</button>
+      <button class="btn btn-red"   onclick="markCard(false)">Missed it ✗</button>
+    </div>
+
+    <div class="card-nav">
+      <button id="fc-prev" onclick="prevCard()" disabled>&#8592;</button>
+      <span id="fc-counter">1 / 44</span>
+      <button id="fc-next" onclick="nextCard()">&#8594;</button>
+    </div>
+
+    <div class="keyboard-hint" style="margin-top:0.75rem">
+      <kbd>Space</kbd> flip &nbsp; <kbd>→</kbd> next &nbsp; <kbd>←</kbd> prev &nbsp; <kbd>1</kbd> Got it &nbsp; <kbd>2</kbd> Missed it
+    </div>
+
+    <div style="text-align:center; margin-top:1.25rem">
+      <button class="btn btn-ghost btn-sm" onclick="reshuffleFlashcards()">🔀 Reshuffle</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ QUIZ VIEW ═══════════════ -->
+  <div class="view" id="view-quiz">
+    <h2>Quiz Mode</h2>
+
+    <div id="quiz-setup">
+      <p style="color:var(--text-muted); margin-bottom:1.25rem; font-size:0.9rem">Choose a quiz type to begin. Your score will be saved to the session history.</p>
+      <div style="display:flex; flex-direction:column; gap:0.6rem">
+        <button class="btn btn-blue" onclick="startQuiz('en-ko')">English → Korean (Multiple Choice)</button>
+        <button class="btn btn-blue" onclick="startQuiz('ko-en')">Korean → English (Multiple Choice)</button>
+        <button class="btn btn-blue" onclick="startQuiz('fill')">Fill in the Blank</button>
+        <button class="btn btn-ghost" onclick="startQuiz('mixed')">Mixed (All Types)</button>
+      </div>
+    </div>
+
+    <div id="quiz-active" style="display:none">
+      <div class="quiz-score-bar">
+        <span class="score-pill" id="q-score-pill">0 / 0</span>
+        <span id="q-progress-text">Question 1 of 44</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="q-progress-bar" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-question">
+        <div class="quiz-type-badge" id="q-type-badge"></div>
+        <div class="quiz-prompt" id="q-prompt"></div>
+        <div class="quiz-sub" id="q-sub"></div>
+      </div>
+
+      <div class="quiz-options" id="q-options"></div>
+      <div class="quiz-fill-wrap" id="q-fill-wrap" style="display:none">
+        <input class="quiz-fill-input" id="q-fill-input" placeholder="Type the missing word…" autocomplete="off" />
+        <button class="btn btn-blue" id="q-fill-submit" onclick="submitFill()">Check</button>
+      </div>
+
+      <div class="quiz-feedback" id="q-feedback" style="display:none"></div>
+      <button class="btn btn-ghost" id="q-next-btn" style="display:none; width:100%" onclick="nextQuizQuestion()">Next Question →</button>
+    </div>
+
+    <div id="quiz-results" style="display:none">
+      <div class="result-box">
+        <div class="result-score" id="r-score"></div>
+        <div class="result-label" id="r-label"></div>
+        <div class="result-breakdown" id="r-breakdown"></div>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap">
+          <button class="btn btn-blue" onclick="startQuiz(lastQuizType)">Retry Same Type</button>
+          <button class="btn btn-ghost" onclick="showQuizSetup()">Choose Different Type</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ WEAK WORDS VIEW ═══════════════ -->
+  <div class="view" id="view-weak">
+    <h2>Weak Words Review</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.25rem">Words you have missed at least once, sorted by miss count.</p>
+    <div id="weak-list"></div>
+  </div>
+
+  <!-- ═══════════════ DASHBOARD VIEW ═══════════════ -->
+  <div class="view" id="view-dashboard">
+    <h2>Progress Dashboard</h2>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-num dash-blue" id="d-total">44</div>
+        <div class="dash-label">Total Words</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num dash-green" id="d-mastered">0</div>
+        <div class="dash-label">Mastered (0 misses)</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num dash-orange" id="d-struggling">0</div>
+        <div class="dash-label">Struggling (2+ misses)</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num dash-red" id="d-untested">44</div>
+        <div class="dash-label">Not Yet Tested</div>
+      </div>
+    </div>
+
+    <h3>Mastery Progress</h3>
+    <div class="progress-bar-wrap" style="height:12px; margin-bottom:1.5rem">
+      <div class="progress-bar-fill" id="d-progress-bar" style="width:0%; background:var(--accent-green)"></div>
+    </div>
+
+    <h3>Last 5 Session Scores</h3>
+    <div id="d-sessions">
+      <div style="color:var(--text-muted); font-size:0.88rem">No sessions recorded yet.</div>
+    </div>
+
+    <div class="reset-section">
+      <h3 style="color:var(--accent-red)">Danger Zone</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem">This will erase all progress, miss counts, and session history.</p>
+      <button class="btn btn-red btn-sm" onclick="openResetModal()">Reset All Progress</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEARCH VIEW ═══════════════ -->
+  <div class="view" id="view-search">
+    <h2>Search / Browse</h2>
+    <input class="search-input" id="search-input" placeholder="Search by word, Korean, or English meaning…" oninput="doSearch()" autocomplete="off" />
+    <div id="search-results"></div>
+  </div>
+
+</main>
+
+<!-- ═══════════════ RESET MODAL ═══════════════ -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal-box">
+    <h3>Reset All Progress?</h3>
+    <p>This will permanently delete all miss counts, mastered words, and session history. This cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeResetModal()">Cancel</button>
+      <button class="btn btn-red"   onclick="confirmReset()">Yes, Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════
+const VOCAB = [
+  { w:"credential",    ko:"자격증명",         en:"official proof of qualifications",                   note:"used to verify identity or qualifications",          ex:'Please submit your {credentials} before the interview.' },
+  { w:"probation",     ko:"수습기간",          en:"trial period for new employees",                     note:"often 3–6 months after hiring",                      ex:'She is currently on {probation} and will be reviewed next month.' },
+  { w:"subordinate",   ko:"부하직원",          en:"a person under someone's authority",                 note:"used in formal workplace hierarchy",                  ex:'He delegated the task to his {subordinate}.' },
+  { w:"tenure",        ko:"재직기간",          en:"length of time in a position",                       note:"often used for long-term employment",                 ex:'After ten years of {tenure}, she was promoted to director.' },
+  { w:"compensation",  ko:"보상",              en:"payment or reward for work or loss",                 note:"covers salary, benefits, or damages",                 ex:'The {compensation} package includes health insurance.' },
+  { w:"minutes",       ko:"회의록",            en:"official written record of a meeting",               note:"always plural in this usage",                         ex:'Please review the {minutes} from last Tuesday\'s meeting.' },
+  { w:"venue",         ko:"개최 장소",         en:"the place where an event is held",                   note:"used for events, conferences, meetings",              ex:'The {venue} for the annual conference has been confirmed.' },
+  { w:"premises",      ko:"사업장 / 구내",     en:"the land and buildings of a business",               note:"formal/legal term for a location",                    ex:'No smoking is permitted on the {premises}.' },
+  { w:"cubicle",       ko:"칸막이 사무실",     en:"a small partitioned workspace in an office",         note:"common in open-plan offices",                         ex:'Each employee has their own {cubicle} in the open office.' },
+  { w:"clause",        ko:"조항",              en:"a section within a legal document or contract",      note:"specific provision within a contract",                ex:'Review the termination {clause} before signing.' },
+  { w:"provision",     ko:"규정",              en:"a condition or requirement in a document",           note:"broader than clause; covers rules/policies",          ex:'The {provision} requires 30 days\' written notice.' },
+  { w:"consent",       ko:"동의",              en:"agreement or permission",                            note:"required for legal or ethical actions",               ex:'You must obtain written {consent} before proceeding.' },
+  { w:"deficit",       ko:"적자",              en:"a shortfall; spending exceeds income",               note:"opposite of surplus",                                 ex:'The company reported a budget {deficit} for the third quarter.' },
+  { w:"invoice",       ko:"청구서",            en:"a bill sent to a client for goods or services",      note:"issued after delivery of service",                    ex:'Please send the {invoice} to our accounting department.' },
+  { w:"audit",         ko:"회계감사",          en:"official examination of financial records",          note:"conducted internally or by a third party",            ex:'The company passed the external {audit} with no issues.' },
+  { w:"fiscal",        ko:"회계상의",          en:"relating to government or company finance",          note:"used with year, policy, quarter",                     ex:'The {fiscal} year ends on December 31st.' },
+  { w:"demographic",   ko:"인구통계집단",      en:"a segment of the population defined by characteristics", note:"used in marketing, research",                    ex:'Our target {demographic} is professionals aged 25–40.' },
+  { w:"freight",       ko:"화물",              en:"goods transported in bulk",                          note:"by ship, plane, or truck",                            ex:'The {freight} arrived at the warehouse on schedule.' },
+  { w:"recipient",     ko:"수취인",            en:"a person who receives something",                    note:"used for mail, awards, payments",                     ex:'The {recipient} of the award gave a short speech.' },
+  { w:"quotation",     ko:"견적서",            en:"an estimated price offered by a supplier",           note:"more formal than 'quote'",                            ex:'We received three {quotations} and chose the lowest bid.' },
+  { w:"tender",        ko:"입찰",              en:"a formal bid to supply goods or services",           note:"used in government and B2B procurement",              ex:'The construction {tender} closes on Friday.' },
+  { w:"proceeds",      ko:"판매수익금",        en:"money received from a sale or event",                note:"always plural",                                       ex:'The {proceeds} from the event will go to charity.' },
+  { w:"waive",         ko:"면제하다",          en:"to voluntarily give up a right or requirement",      note:"formal/legal context",                                ex:'The company agreed to {waive} the late fee this time.' },
+  { w:"expedite",      ko:"촉진하다",          en:"to speed up a process or delivery",                  note:"used in logistics and project management",            ex:'Can you {expedite} the shipment to meet the deadline?' },
+  { w:"reimbursement", ko:"비용환급",          en:"repayment of expenses already paid",                 note:"common in travel and HR",                             ex:'Submit your receipts to receive {reimbursement}.' },
+  { w:"amend",         ko:"개정하다",          en:"to make changes to a document or law",               note:"formal editing of contracts/policies",                ex:'The board voted to {amend} the company policy.' },
+  { w:"endorse",       ko:"지지하다",          en:"to officially approve or support",                   note:"used in business, banking, politics",                 ex:'The manager {endorsed} the new budget proposal.' },
+  { w:"incur",         ko:"초래하다 (부정적 결과)", en:"to become subject to something negative",       note:"always used with costs, debts, penalties",            ex:'Failing to comply will {incur} a financial penalty.' },
+  { w:"reimburse",     ko:"환급하다",          en:"to repay someone for money they spent",              note:"used in HR and accounting",                           ex:'The company will {reimburse} all travel expenses.' },
+  { w:"comprehensive", ko:"포괄적인",          en:"covering everything; thorough",                      note:"used to describe plans, reports, coverage",           ex:'We offer a {comprehensive} benefits package.' },
+  { w:"tentative",     ko:"잠정적인 / 임시의", en:"not final; subject to change",                       note:"used for schedules, plans, agreements",               ex:'The meeting is {tentatively} scheduled for Thursday.' },
+  { w:"substantial",   ko:"상당한",            en:"large in size, amount, or importance",               note:"used to emphasize significance",                      ex:'The merger led to {substantial} cost savings.' },
+  { w:"prominent",     ko:"저명한",            en:"well-known and important",                           note:"used for people, positions, locations",               ex:'She is a {prominent} figure in the finance industry.' },
+  { w:"complimentary", ko:"무료의",            en:"given free of charge",                               note:"also means 'expressing praise' — context matters",    ex:'Guests receive {complimentary} breakfast every morning.' },
+  { w:"respective",    ko:"각각의",            en:"belonging separately to each",                       note:"used to match items in a list",                       ex:'Each department submitted their {respective} reports.' },
+  { w:"adjacent",      ko:"인접한",            en:"next to or near something",                          note:"used for locations and rooms",                        ex:'The conference room is {adjacent} to the main lobby.' },
+  { w:"feasible",      ko:"실행 가능한",       en:"possible and practical to do",                       note:"used to evaluate plans or options",                   ex:'The team assessed whether the proposal was {feasible}.' },
+  { w:"allocate",      ko:"할당하다",          en:"to distribute resources for a purpose",              note:"used in budgeting and project planning",              ex:'The manager {allocated} additional funds to the R&D team.' },
+  { w:"facilitate",    ko:"촉진하다",          en:"to make a process easier",                           note:"used in management and coordination",                 ex:'The new software will {facilitate} communication across teams.' },
+  { w:"designate",     ko:"지정하다",          en:"to officially assign a role or title",               note:"used in HR, policy, and planning",                    ex:'She was {designated} as the project lead.' },
+  { w:"retain",        ko:"유지하다",          en:"to keep or continue to have",                        note:"used for employees, data, customers",                 ex:'The company implemented strategies to {retain} top talent.' },
+  { w:"subsidiary",    ko:"자회사",            en:"a company owned or controlled by a parent company", note:"used in corporate structure",                         ex:'The {subsidiary} operates independently in the Asian market.' },
+  { w:"streamline",    ko:"효율화하다",        en:"to make a process simpler and more efficient",       note:"used in operations and management",                   ex:'We need to {streamline} the approval process.' },
+  { w:"reconcile",     ko:"대조하다 / 조정하다", en:"to compare records and resolve differences",       note:"used in accounting and conflict resolution",          ex:'Accountants {reconcile} bank statements at month-end.' }
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE  (localStorage)
+// ═══════════════════════════════════════════════════
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('toeic_state') || 'null') || {}; } catch { return {}; }
+}
+function saveState() { localStorage.setItem('toeic_state', JSON.stringify(STATE)); }
+
+let STATE = loadState();
+if (!STATE.misses)    STATE.misses    = {};   // word -> miss count
+if (!STATE.tested)    STATE.tested    = {};   // word -> bool (been tested at least once)
+if (!STATE.sessions)  STATE.sessions  = [];   // [{date, score, total, type}]
+saveState();
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function highlightWord(ex, word) {
+  // Match the word (and common inflections) case-insensitively
+  const base = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Match {word} placeholders first
+  let result = ex.replace(/\{([^}]+)\}/g, (_, m) => `<b>${m}</b>`);
+  // If no placeholder was found, try to highlight the word directly
+  if (!result.includes('<b>')) {
+    result = result.replace(new RegExp(`(${base}\\w*)`, 'i'), '<b>$1</b>');
+  }
+  return result;
+}
+
+function getWeightedDeck() {
+  // Words with more misses appear more often
+  const deck = [];
+  VOCAB.forEach(v => {
+    const m = STATE.misses[v.w] || 0;
+    const count = 1 + Math.min(m, 4); // max 5x weight
+    for (let i = 0; i < count; i++) deck.push(v);
+  });
+  return shuffle(deck);
+}
+
+function dedupeConsecutive(arr) {
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    if (i === 0 || arr[i].w !== arr[i-1].w) out.push(arr[i]);
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    if (btn.dataset.view === 'weak')      renderWeak();
+    if (btn.dataset.view === 'dashboard') renderDashboard();
+    if (btn.dataset.view === 'search')    { document.getElementById('search-input').value = ''; doSearch(); }
+  });
+});
+
+// ═══════════════════════════════════════════════════
+//  FLASHCARD
+// ═══════════════════════════════════════════════════
+let fcDeck = [];
+let fcIndex = 0;
+let fcFlipped = false;
+
+function initFlashcards() {
+  fcDeck = dedupeConsecutive(getWeightedDeck());
+  fcIndex = 0;
+  fcFlipped = false;
+  renderFC();
+}
+
+function renderFC() {
+  const v = fcDeck[fcIndex];
+  if (!v) return;
+  const misses = STATE.misses[v.w] || 0;
+
+  document.getElementById('fc-word').textContent = v.w;
+  document.getElementById('fc-korean').textContent = v.ko;
+  document.getElementById('fc-english').textContent = v.en;
+  document.getElementById('fc-usage').textContent = v.note;
+  document.getElementById('fc-example').innerHTML = highlightWord(v.ex, v.w);
+
+  const showBadge = misses >= 2;
+  ['fc-miss-badge','fc-miss-badge-back'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.display = showBadge ? '' : 'none';
+    el.textContent = `Missed ${misses}×`;
+  });
+
+  // Reset flip
+  fcFlipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('fc-action-btns').style.display = 'none';
+
+  // Progress
+  const pct = Math.round((fcIndex / fcDeck.length) * 100);
+  document.getElementById('fc-progress').style.width = pct + '%';
+  document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+  document.getElementById('fc-prev').disabled = fcIndex === 0;
+  document.getElementById('fc-next').disabled = fcIndex === fcDeck.length - 1;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('card-inner').classList.toggle('flipped', fcFlipped);
+  document.getElementById('fc-action-btns').style.display = fcFlipped ? 'flex' : 'none';
+  // Mark as tested
+  const v = fcDeck[fcIndex];
+  if (v) STATE.tested[v.w] = true;
+  saveState();
+}
+
+function markCard(gotIt) {
+  const v = fcDeck[fcIndex];
+  if (!v) return;
+  if (!gotIt) {
+    STATE.misses[v.w] = (STATE.misses[v.w] || 0) + 1;
+    saveState();
+  }
+  nextCard();
+}
+
+function nextCard() {
+  if (fcIndex < fcDeck.length - 1) { fcIndex++; renderFC(); }
+}
+function prevCard() {
+  if (fcIndex > 0) { fcIndex--; renderFC(); }
+}
+function reshuffleFlashcards() {
+  fcDeck = dedupeConsecutive(getWeightedDeck());
+  fcIndex = 0;
+  fcFlipped = false;
+  renderFC();
+}
+
+// ═══════════════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════════════
+let quizQuestions = [];
+let quizIndex = 0;
+let quizCorrect = 0;
+let quizAnswered = false;
+let lastQuizType = 'mixed';
+
+function showQuizSetup() {
+  document.getElementById('quiz-setup').style.display = '';
+  document.getElementById('quiz-active').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+}
+
+function buildQuestions(type) {
+  const deck = shuffle(VOCAB);
+  return deck.map(v => {
+    let qtype = type;
+    if (type === 'mixed') {
+      const types = ['en-ko','ko-en','fill'];
+      qtype = types[Math.floor(Math.random() * types.length)];
+    }
+    return buildOneQuestion(v, qtype);
+  });
+}
+
+function buildOneQuestion(v, qtype) {
+  if (qtype === 'en-ko') {
+    const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.ko);
+    const opts = shuffle([v.ko, ...wrongs]);
+    return { type:'en-ko', prompt: v.w, sub:'', correct: v.ko, options: opts, vocab: v };
+  }
+  if (qtype === 'ko-en') {
+    const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.w);
+    const opts = shuffle([v.w, ...wrongs]);
+    return { type:'ko-en', prompt: v.ko, sub: v.en, correct: v.w, options: opts, vocab: v };
+  }
+  // fill
+  const blank = v.ex.replace(/\{([^}]+)\}/g, '______');
+  return { type:'fill', prompt: blank, sub:'', correct: v.w, options: [], vocab: v };
+}
+
+function startQuiz(type) {
+  lastQuizType = type;
+  quizQuestions = buildQuestions(type);
+  quizIndex = 0;
+  quizCorrect = 0;
+  quizAnswered = false;
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-active').style.display = '';
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizAnswered = false;
+  const q = quizQuestions[quizIndex];
+  const total = quizQuestions.length;
+
+  document.getElementById('q-score-pill').textContent = `${quizCorrect} / ${quizIndex}`;
+  document.getElementById('q-progress-text').textContent = `Question ${quizIndex + 1} of ${total}`;
+  document.getElementById('q-progress-bar').style.width = Math.round((quizIndex / total) * 100) + '%';
+
+  const typeLabels = { 'en-ko':'English → Korean', 'ko-en':'Korean → English', 'fill':'Fill in the Blank' };
+  document.getElementById('q-type-badge').textContent = typeLabels[q.type] || '';
+  document.getElementById('q-prompt').textContent = q.prompt;
+  document.getElementById('q-sub').textContent = q.sub;
+
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('q-next-btn').style.display = 'none';
+
+  const optsEl = document.getElementById('q-options');
+  const fillWrap = document.getElementById('q-fill-wrap');
+
+  if (q.type === 'fill') {
+    optsEl.style.display = 'none';
+    fillWrap.style.display = 'flex';
+    const inp = document.getElementById('q-fill-input');
+    inp.value = '';
+    inp.className = 'quiz-fill-input';
+    inp.disabled = false;
+    document.getElementById('q-fill-submit').disabled = false;
+    setTimeout(() => inp.focus(), 50);
+  } else {
+    optsEl.style.display = 'grid';
+    fillWrap.style.display = 'none';
+    optsEl.innerHTML = '';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.onclick = () => answerMC(btn, opt, q);
+      optsEl.appendChild(btn);
+    });
+  }
+}
+
+function answerMC(btn, chosen, q) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  STATE.tested[q.vocab.w] = true;
+  const correct = chosen === q.correct;
+  if (!correct) STATE.misses[q.vocab.w] = (STATE.misses[q.vocab.w] || 0) + 1;
+  else quizCorrect++;
+  saveState();
+
+  document.querySelectorAll('.quiz-opt').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.correct) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+
+  showFeedback(correct, q);
+}
+
+function submitFill() {
+  if (quizAnswered) return;
+  const inp = document.getElementById('q-fill-input');
+  const val = inp.value.trim().toLowerCase();
+  const q = quizQuestions[quizIndex];
+  const correct = val === q.correct.toLowerCase();
+  quizAnswered = true;
+  STATE.tested[q.vocab.w] = true;
+  if (!correct) STATE.misses[q.vocab.w] = (STATE.misses[q.vocab.w] || 0) + 1;
+  else quizCorrect++;
+  saveState();
+
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  inp.disabled = true;
+  document.getElementById('q-fill-submit').disabled = true;
+  showFeedback(correct, q);
+}
+
+function showFeedback(correct, q) {
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = '';
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = correct
+    ? `✓ Correct! "${q.correct}" — ${q.vocab.en}`
+    : `✗ The answer is "${q.correct}" — ${q.vocab.en}`;
+  document.getElementById('q-next-btn').style.display = '';
+  document.getElementById('q-score-pill').textContent = `${quizCorrect} / ${quizIndex + 1}`;
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizQuestions.length) {
+    finishQuiz();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById('quiz-active').style.display = 'none';
+  document.getElementById('quiz-results').style.display = '';
+  const total = quizQuestions.length;
+  const pct = Math.round((quizCorrect / total) * 100);
+  document.getElementById('r-score').textContent = `${quizCorrect} / ${total}`;
+  document.getElementById('r-label').textContent = pct >= 80 ? '🎉 Excellent work!' : pct >= 60 ? '👍 Good effort!' : '📚 Keep practicing!';
+  document.getElementById('r-breakdown').textContent = `${pct}% correct`;
+
+  // Save session
+  const typeLabels = { 'en-ko':'EN→KO', 'ko-en':'KO→EN', 'fill':'Fill', 'mixed':'Mixed' };
+  STATE.sessions.unshift({ date: new Date().toLocaleDateString(), score: quizCorrect, total, type: typeLabels[lastQuizType] || lastQuizType });
+  if (STATE.sessions.length > 5) STATE.sessions.length = 5;
+  saveState();
+}
+
+// ═══════════════════════════════════════════════════
+//  WEAK WORDS
+// ═══════════════════════════════════════════════════
+function renderWeak() {
+  const list = document.getElementById('weak-list');
+  const missed = VOCAB.filter(v => (STATE.misses[v.w] || 0) >= 1)
+    .sort((a, b) => (STATE.misses[b.w] || 0) - (STATE.misses[a.w] || 0));
+
+  if (missed.length === 0) {
+    list.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:2rem">No weak words yet. Start studying!</div>';
+    return;
+  }
+
+  list.innerHTML = missed.map(v => {
+    const m = STATE.misses[v.w] || 0;
+    return `
+      <div class="weak-card">
+        <div class="weak-card-header">
+          <span class="weak-word">${v.w}</span>
+          <span class="weak-miss">Missed ${m}×</span>
+        </div>
+        <div class="weak-korean">${v.ko}</div>
+        <div class="weak-english">${v.en}</div>
+        <div class="weak-usage">📌 ${v.note}</div>
+        <div class="weak-example">${highlightWord(v.ex, v.w)}</div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDashboard() {
+  const total = VOCAB.length;
+  const mastered  = VOCAB.filter(v => STATE.tested[v.w] && (STATE.misses[v.w] || 0) === 0).length;
+  const struggling= VOCAB.filter(v => (STATE.misses[v.w] || 0) >= 2).length;
+  const untested  = VOCAB.filter(v => !STATE.tested[v.w]).length;
+
+  document.getElementById('d-total').textContent = total;
+  document.getElementById('d-mastered').textContent = mastered;
+  document.getElementById('d-struggling').textContent = struggling;
+  document.getElementById('d-untested').textContent = untested;
+  document.getElementById('d-progress-bar').style.width = Math.round((mastered / total) * 100) + '%';
+
+  const sessEl = document.getElementById('d-sessions');
+  if (STATE.sessions.length === 0) {
+    sessEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem">No sessions recorded yet.</div>';
+  } else {
+    sessEl.innerHTML = STATE.sessions.map((s, i) => `
+      <div class="session-row">
+        <span>#${i + 1} — ${s.date} <span style="color:var(--text-muted); font-size:0.8rem">[${s.type}]</span></span>
+        <span style="font-weight:700">${s.score} / ${s.total} <span style="color:var(--text-muted); font-size:0.8rem">(${Math.round(s.score/s.total*100)}%)</span></span>
+      </div>`).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════════════════════
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const res = document.getElementById('search-results');
+  if (!q) {
+    res.innerHTML = `<div class="search-empty">Type to search all ${VOCAB.length} words.</div>`;
+    return;
+  }
+  const matches = VOCAB.filter(v =>
+    v.w.toLowerCase().includes(q) ||
+    v.ko.includes(q) ||
+    v.en.toLowerCase().includes(q) ||
+    v.note.toLowerCase().includes(q)
+  );
+  if (matches.length === 0) {
+    res.innerHTML = '<div class="search-empty">No results found.</div>';
+    return;
+  }
+  res.innerHTML = matches.map(v => `
+    <div class="search-result">
+      <div class="search-word">${v.w}</div>
+      <div class="search-korean">${v.ko}</div>
+      <div class="search-english">${v.en}</div>
+      <div class="search-usage">📌 ${v.note}</div>
+      <div class="search-example">${highlightWord(v.ex, v.w)}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════════════
+function openResetModal()  { document.getElementById('reset-modal').classList.add('open'); }
+function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
+function confirmReset() {
+  STATE = { misses: {}, tested: {}, sessions: [] };
+  saveState();
+  closeResetModal();
+  initFlashcards();
+  renderDashboard();
+  alert('All progress has been reset.');
+}
+
+// ═══════════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  const active = document.querySelector('.view.active');
+  if (!active || active.id !== 'view-flashcard') return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft')  prevCard();
+  if (e.key === '1' && fcFlipped) markCard(true);
+  if (e.key === '2' && fcFlipped) markCard(false);
+});
+
+// Quiz fill-in enter key
+document.getElementById('q-fill-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitFill();
+});
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+initFlashcards();
+doSearch();
+</script>
+</body>
+</html>
