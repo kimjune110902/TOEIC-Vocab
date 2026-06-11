@@ -131,6 +131,14 @@
   .card-example { font-size: 0.9rem; font-style: italic; color: #cbd5e1; line-height: 1.55; }
   .card-example b { color: var(--accent-blue); font-style: normal; }
 
+  /* Confusable card styling */
+  .card-split { display: flex; width: 100%; gap: 1rem; text-align: left; }
+  .card-half { flex: 1; }
+  .card-half-word { font-size: 1.2rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 0.2rem; }
+  .card-half-ko { font-size: 1rem; font-weight: 700; color: #c4b5fd; margin-bottom: 0.2rem; }
+  .card-half-en { font-size: 0.85rem; color: var(--text); margin-bottom: 0.4rem; }
+  .card-half-ex { font-size: 0.8rem; font-style: italic; color: var(--text-muted); }
+
   .miss-badge {
     position: absolute;
     top: 12px; right: 12px;
@@ -285,8 +293,8 @@
     transition: background 0.15s, border-color 0.15s;
   }
   .quiz-opt:hover:not(:disabled) { background: #ffffff18; border-color: var(--accent-blue); }
-  .quiz-opt.correct { background: #22c55e22; border-color: var(--accent-green); color: var(--accent-green); }
-  .quiz-opt.wrong   { background: #ef444422; border-color: var(--accent-red);   color: var(--accent-red); }
+  .quiz-opt.correct { background: #22c55e22 !important; border-color: var(--accent-green) !important; color: var(--accent-green) !important; }
+  .quiz-opt.wrong   { background: #ef444422 !important; border-color: var(--accent-red) !important; color: var(--accent-red) !important; }
   .quiz-opt:disabled { cursor: default; }
 
   .quiz-feedback {
@@ -496,14 +504,20 @@
         </div>
         <div class="card-face back" id="card-back">
           <div class="miss-badge" id="fc-miss-badge-back" style="display:none"></div>
-          <div class="card-label">Korean</div>
-          <div class="card-korean" id="fc-korean"></div>
-          <div class="card-label">English Meaning</div>
-          <div class="card-english" id="fc-english"></div>
-          <div class="card-label">Usage Note</div>
-          <div class="card-usage" id="fc-usage"></div>
-          <div class="card-label">Example</div>
-          <div class="card-example" id="fc-example"></div>
+          <div id="fc-content-standard">
+            <div class="card-label">Korean</div>
+            <div class="card-korean" id="fc-korean"></div>
+            <div class="card-label">English Meaning</div>
+            <div class="card-english" id="fc-english"></div>
+            <div class="card-label">Usage Note</div>
+            <div class="card-usage" id="fc-usage"></div>
+            <div class="card-label">Example</div>
+            <div class="card-example" id="fc-example"></div>
+          </div>
+          <div id="fc-content-confusable" style="display:none; width:100%">
+             <div class="card-label">Confusable Pair</div>
+             <div class="card-split" id="fc-confusable-split"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -699,7 +713,62 @@ const VOCAB = [
   { w:"retain", ko:"유지하다", en:"to keep or continue to have", note:"used for employees, data, customers", exs:["To retain high-performing employees, the company introduced a revised compensation structure with long-term incentive plans.","All financial records must be retained for a minimum of seven years in accordance with regulatory requirements.","The firm retained its position as the top-rated provider in the annual client satisfaction survey."] },
   { w:"subsidiary", ko:"자회사", en:"a company owned or controlled by a parent company", note:"used in corporate structure", exs:["The parent company announced that its subsidiary in Southeast Asia had exceeded revenue targets for the third consecutive year.","The subsidiary operates under its own brand but adheres to the financial reporting standards of the parent corporation.","As part of the restructuring plan, two underperforming subsidiaries will be merged into a single regional entity."] },
   { w:"streamline", ko:"효율화하다", en:"to make a process simpler and more efficient", note:"used in operations and management", exs:["The new automated workflow was introduced to streamline the invoice approval process and reduce processing time.","Management hired a consultant to help streamline operations across three departments that had overlapping responsibilities.","The updated system streamlines the onboarding experience by consolidating all required forms into a single digital portal."] },
-  { w:"reconcile", ko:"대조하다 / 조정하다", en:"to compare records and resolve differences", note:"used in accounting and conflict resolution", exs:["The accounting team reconciles all bank statements at the end of each month to ensure there are no discrepancies.","Before closing the fiscal year, finance staff must reconcile accounts payable records with vendor invoices.","The auditor was unable to reconcile the figures reported in the quarterly statement with the underlying transaction data."] }
+  { w:"reconcile", ko:"대조하다 / 조정하다", en:"to compare records and resolve differences", note:"used in accounting and conflict resolution", exs:["The accounting team reconciles all bank statements at the end of each month to ensure there are no discrepancies.","Before closing the fiscal year, finance staff must reconcile accounts payable records with vendor invoices.","The auditor was unable to reconcile the figures reported in the quarterly statement with the underlying transaction data."] },
+  // NEW WORDS
+  { w:"acquisition", ko:"인수 / 취득", en:"the act of acquiring a company, asset, or skill", note:"commonly used in corporate finance and M&A contexts", exs:["The board approved the acquisition of a regional logistics firm to strengthen the company's distribution network.","Following the acquisition, all existing contracts with the subsidiary's clients will be honored without interruption.","The legal team is reviewing the terms of the acquisition to ensure compliance with antitrust regulations."] },
+  { w:"compliance", ko:"법규 준수 / 규정 이행", en:"the act of conforming to rules, regulations, or laws", note:"critical in legal, HR, financial, and regulatory contexts", exs:["All employees are required to complete annual compliance training to stay current with data protection regulations.","The audit revealed several gaps in compliance with the industry's environmental reporting standards.","The company appointed a dedicated compliance officer to oversee adherence to the new financial regulations."] },
+  { w:"consensus", ko:"합의 / 의견 일치", en:"general agreement among a group", note:"used in meetings, negotiations, and decision-making", exs:["After three rounds of discussion, the committee reached a consensus on the revised project timeline.","Building consensus among stakeholders with competing interests is one of the most challenging aspects of leadership.","The proposal was withdrawn when it became clear that no consensus could be reached before the deadline."] },
+  { w:"delegate", ko:"위임하다 / 대표자", en:"to entrust a task to someone else; also a representative sent to a conference", note:"used both as a verb (to assign) and noun (a conference representative)", exs:["Effective managers delegate routine tasks to their teams so they can focus on higher-level strategic decisions.","The CEO delegated responsibility for the merger negotiations to the chief legal officer.","Over 200 delegates from 40 countries attended the international trade forum held in Seoul."] },
+  { w:"severance", ko:"퇴직금 / 해고 수당", en:"compensation paid to an employee upon termination of employment", note:"used in HR and employment law contexts", exs:["Employees who are laid off will receive a severance package based on their length of service and current salary.","The severance agreement requires the former employee to sign a non-disclosure clause before funds are released.","Negotiations over the severance terms delayed the finalization of the executive's departure by several weeks."] },
+  { w:"depreciation", ko:"감가상각 / 가치 하락", en:"the reduction in value of an asset over time; an accounting method to allocate asset cost", note:"core accounting and finance term", exs:["The annual report listed vehicle depreciation as a significant non-cash expense for the fiscal year.","Under straight-line depreciation, the machinery will lose equal value each year over its ten-year useful life.","Tax regulations allow businesses to claim depreciation on qualifying assets as a deductible expense."] },
+  { w:"surplus", ko:"잉여 / 흑자", en:"an amount left over when requirements have been met; excess", note:"opposite of deficit; used in economics, budgets, and inventory", exs:["The department returned its budget surplus to the central finance office at the end of the fiscal year.","A trade surplus occurs when a country exports more in value than it imports over a given period.","The warehouse is managing a surplus of inventory following a slowdown in consumer demand last quarter."] },
+  { w:"itinerary", ko:"여행 일정표 / 일정", en:"a planned route or schedule for a trip or visit", note:"common in travel, event planning, and executive scheduling", exs:["The executive assistant distributed the final itinerary for the client site visit, including flight details and hotel reservations.","Please review the conference itinerary and notify the organizer if you require any schedule adjustments.","The sales team's itinerary covers five cities in eight days, with client meetings scheduled at each location."] },
+  { w:"exercise (finance/legal)", ko:"행사하다 (권리를)", en:"to make use of a right, option, or power formally", note:"in TOEIC, 'exercise' often means to formally use a legal or financial right — not physical activity", exs:["Shareholders may exercise their right to vote by submitting a proxy form before the annual general meeting.","The option holder decided to exercise the stock option early, taking advantage of favorable market conditions.","Tenants wishing to exercise the renewal clause must provide written notice at least 90 days before the lease expires."] },
+  { w:"appreciate", ko:"가치가 오르다 / 감사하다", en:"(in business) to increase in value; also to recognize the value of something", note:"in TOEIC, 'appreciate' often means asset value increasing — not gratitude", exs:["Real estate in the coastal region has appreciated significantly over the past five years.","The company's shares appreciated by 18 percent following the announcement of the merger agreement.","Investors chose the asset class precisely because it tends to appreciate steadily in low-inflation environments."] },
+  { w:"yield", ko:"수익률 / 산출하다", en:"the return on an investment; also to produce output", note:"dual use — financial return (noun) or to produce/generate (verb)", exs:["The bond offers an annual yield of 4.5 percent, making it an attractive option for conservative investors.","The new manufacturing process is expected to yield a 20 percent increase in output per shift.","Investors seeking higher yield should carefully assess the associated credit and liquidity risks."] },
+  { w:"remuneration", ko:"보수 / 급여", en:"payment or compensation received for work or services", note:"more formal than 'salary' or 'pay'; used in contracts and official documents", exs:["The employment contract outlines the terms of remuneration, including base pay, performance incentives, and benefits.","The board approved a revised remuneration policy to better align executive compensation with long-term performance.","Candidates are encouraged to disclose their remuneration expectations during the initial screening interview."] },
+  { w:"requisition", ko:"요청서 / 공식 요청", en:"a formal written request for something, especially supplies or resources", note:"common in procurement, HR, and operations", exs:["All equipment purchases over $500 require a signed requisition form submitted to the procurement department.","The operations team submitted a requisition for additional storage units ahead of the peak season.","Processing time for a standard requisition is three to five business days, depending on stock availability."] },
+  { w:"commensurate", ko:"상응하는 / 균형 잡힌", en:"corresponding in size or degree; proportionate", note:"almost always paired with 'with' — 'commensurate with experience/skills/responsibilities'", exs:["The salary offered is commensurate with the candidate's level of experience and professional qualifications.","Employees in leadership roles receive compensation commensurate with the scope of their managerial responsibilities.","The committee ensured that the penalties imposed were commensurate with the severity of the policy violations."] },
+  { w:"in lieu of", ko:"대신에", en:"instead of; in place of", note:"formal written expression; common in HR, legal, and financial documents", exs:["Employees may take time off in lieu of overtime pay, subject to prior approval from their line manager.","The vendor offered a product replacement in lieu of a cash refund for the damaged shipment.","A written summary was accepted in lieu of a formal presentation due to the time constraints of the meeting."] },
+  { w:"detrimental", ko:"해로운 / 손해가 되는", en:"causing harm or damage", note:"formal; used to describe negative effects on business, health, or performance", exs:["Repeated delays in delivery had a detrimental effect on the company's reputation with long-term clients.","The report concluded that the proposed policy change would be detrimental to small and mid-sized businesses.","Ignoring cybersecurity vulnerabilities can be detrimental to both operational continuity and client trust."] },
+  { w:"prospective", ko:"잠재적인 / 장래의", en:"expected or likely to happen in the future; potential", note:"common in sales, HR, and finance — 'prospective client,' 'prospective employee,' 'prospective buyer'", exs:["The sales team prepared a tailored proposal for a prospective client in the healthcare sector.","All prospective employees must undergo a background check before a formal offer of employment is issued.","The company hosted an open day to introduce prospective investors to its new product line and growth strategy."] },
+  // CONFUSABLE PAIRS
+  { type:"confusable", w:"stationary vs stationery", ko:"움직이지 않는 vs 문구류", en:"fixed in position vs office supplies", note:"Spelling: -ary (fixed) vs -ery (paper)",
+    pair: [
+      { w:"stationary", ko:"움직이지 않는", en:"Not moving or fixed in position", ex:"The conveyor belt remained stationary during the maintenance inspection." },
+      { w:"stationery", ko:"문구류 (편지지, 사무용품)", en:"Office writing and paper supplies", ex:"The office manager placed an order for stationery before the end of the quarter." }
+    ]
+  },
+  { type:"confusable", w:"elicit vs illicit", ko:"이끌어내다 vs 불법적인", en:"draw out vs unlawful", note:"Sound: similar; Meaning: positive/neutral vs negative",
+    pair: [
+      { w:"elicit", ko:"이끌어내다", en:"To draw out a response, answer, or reaction", ex:"The employee survey elicited candid feedback about internal communication gaps." },
+      { w:"illicit", ko:"불법적인", en:"Unlawful or not sanctioned by authority", ex:"The investigation revealed illicit transactions buried within the company's financial records." }
+    ]
+  },
+  { type:"confusable", w:"allusion vs illusion", ko:"간접적 언급 vs 착각 / 환상", en:"indirect reference vs false impression", note:"Origin: allude vs illude",
+    pair: [
+      { w:"allusion", ko:"간접적 언급", en:"An indirect reference to something", ex:"The chairman's remarks included a clear allusion to the possibility of a merger in the coming year." },
+      { w:"illusion", ko:"착각 / 환상", en:"A false or misleading impression of reality", ex:"The short-term revenue spike created an illusion of growth that masked underlying structural problems." }
+    ]
+  },
+  { type:"confusable", w:"assure vs ensure", ko:"확신시키다 vs 확실히 하다", en:"tell someone confidently vs make certain", note:"Object: assure (person) vs ensure (result)",
+    pair: [
+      { w:"assure", ko:"확신시키다 (사람에게)", en:"To tell someone something confidently to remove doubt", ex:"The project manager assured the client that all deliverables would be completed before the agreed deadline." },
+      { w:"ensure", ko:"확실히 하다 (결과를)", en:"To make certain that something will happen", ex:"Please ensure all submitted documents are signed and dated before forwarding them to the legal department." }
+    ]
+  },
+  { type:"confusable", w:"precede vs proceed", ko:"앞서다 vs 진행하다", en:"come before vs continue", note:"Order: precede (before) vs proceed (forward)",
+    pair: [
+      { w:"precede", ko:"앞서다 / 선행하다", en:"To come before something in time or order", ex:"A mandatory safety briefing will precede the factory tour for all visiting personnel." },
+      { w:"proceed", ko:"진행하다 / 계속하다", en:"To begin or continue a course of action", ex:"Once the contract is countersigned, both parties may proceed with the agreed implementation schedule." }
+    ]
+  },
+  { type:"confusable", w:"discreet vs discrete", ko:"신중한 vs 별개의", en:"careful/tactful vs separate/distinct", note:"Meaning: discreet (secret) vs discrete (different)",
+    pair: [
+      { w:"discreet", ko:"신중한 / 조심스러운", en:"Careful and tactful, especially about sensitive matters", ex:"HR staff are expected to handle all employee complaints in a discreet and professional manner." },
+      { w:"discrete", ko:"별개의 / 분리된", en:"Individually separate and distinct", ex:"The project is divided into three discrete phases, each with its own budget and milestone review." }
+    ]
+  }
 ];
 
 // ═══════════════════════════════════════════════════
@@ -729,11 +798,12 @@ function shuffle(arr) {
 }
 
 function getRandomEx(v) {
+  if (v.type === 'confusable') return v.pair[0].ex;
   return v.exs[Math.floor(Math.random() * v.exs.length)];
 }
 
 function highlightWord(ex, word) {
-  const base = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const base = word.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return ex.replace(new RegExp(`(${base}\\w*)`, 'i'), '<b>$1</b>');
 }
 
@@ -797,10 +867,30 @@ function renderFC() {
   const misses = STATE.misses[v.w] || 0;
 
   document.getElementById('fc-word').textContent = v.w;
-  document.getElementById('fc-korean').textContent = v.ko;
-  document.getElementById('fc-english').textContent = v.en;
-  document.getElementById('fc-usage').textContent = v.note;
-  document.getElementById('fc-example').innerHTML = highlightWord(getRandomEx(v), v.w);
+  
+  const standardEl = document.getElementById('fc-content-standard');
+  const confusableEl = document.getElementById('fc-content-confusable');
+  const confusableSplit = document.getElementById('fc-confusable-split');
+
+  if (v.type === 'confusable') {
+    standardEl.style.display = 'none';
+    confusableEl.style.display = 'block';
+    confusableSplit.innerHTML = v.pair.map(p => `
+      <div class="card-half">
+        <div class="card-half-word">${p.w}</div>
+        <div class="card-half-ko">${p.ko}</div>
+        <div class="card-half-en">${p.en}</div>
+        <div class="card-half-ex">${highlightWord(p.ex, p.w)}</div>
+      </div>
+    `).join('');
+  } else {
+    standardEl.style.display = 'block';
+    confusableEl.style.display = 'none';
+    document.getElementById('fc-korean').textContent = v.ko;
+    document.getElementById('fc-english').textContent = v.en;
+    document.getElementById('fc-usage').textContent = v.note;
+    document.getElementById('fc-example').innerHTML = highlightWord(getRandomEx(v), v.w);
+  }
 
   const showBadge = misses >= 2;
   ['fc-miss-badge','fc-miss-badge-back'].forEach(id => {
@@ -859,8 +949,9 @@ let quizQuestions = [];
 let quizIndex = 0;
 let quizCorrect = 0;
 let quizAnswered = false;
-let lastQuizType = 'en-ko';
+let currentQuizMode = 'en-ko'; // Source of truth
 let isMixedMode = false;
+let autoAdvanceTimeout = null;
 
 function showQuizSetup() {
   document.getElementById('quiz-setup').style.display = '';
@@ -881,6 +972,26 @@ function buildQuestions(type) {
 }
 
 function buildOneQuestion(v, qtype) {
+  if (v.type === 'confusable') {
+    // For confusables, we test one of the two words
+    const p = v.pair[Math.floor(Math.random() * 2)];
+    const other = v.pair.find(x => x.w !== p.w);
+    const distractors = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 2).map(x => (qtype === 'en-ko' ? x.ko : x.w));
+    
+    if (qtype === 'en-ko') {
+      const opts = shuffle([p.ko, other.ko, ...distractors]);
+      return { type:'en-ko', prompt: p.w, sub:'', correct: p.ko, options: opts, vocab: v };
+    }
+    if (qtype === 'ko-en') {
+      const opts = shuffle([p.w, other.w, ...distractors]);
+      return { type:'ko-en', prompt: p.ko, sub: p.en, correct: p.w, options: opts, vocab: v };
+    }
+    // fill
+    const blanked = p.ex.replace(new RegExp(p.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'), '<u>________</u>');
+    const opts = shuffle([p.w, other.w, ...distractors]);
+    return { type:'fill', prompt: blanked, sub:'', correct: p.w, options: opts, vocab: v };
+  }
+
   if (qtype === 'en-ko') {
     const wrongs = shuffle(VOCAB.filter(x => x.w !== v.w)).slice(0, 3).map(x => x.ko);
     const opts = shuffle([v.ko, ...wrongs]);
@@ -901,7 +1012,7 @@ function buildOneQuestion(v, qtype) {
 
 function startQuiz(type) {
   isMixedMode = (type === 'mixed');
-  lastQuizType = isMixedMode ? 'mixed' : type;
+  currentQuizMode = isMixedMode ? 'mixed' : type;
   quizQuestions = buildQuestions(type);
   quizIndex = 0;
   quizCorrect = 0;
@@ -913,9 +1024,10 @@ function startQuiz(type) {
 }
 
 function switchQuizType(newType) {
-  if (isMixedMode) isMixedMode = false;
-  lastQuizType = newType;
-  // Replace only the current question
+  if (autoAdvanceTimeout) { clearTimeout(autoAdvanceTimeout); autoAdvanceTimeout = null; }
+  isMixedMode = false;
+  currentQuizMode = newType;
+  // Replace only the current question using the current mode
   const currentVocab = quizQuestions[quizIndex].vocab;
   quizQuestions[quizIndex] = buildOneQuestion(currentVocab, newType);
   renderQuizQuestion();
@@ -926,10 +1038,10 @@ function renderQuizQuestion() {
   const q = quizQuestions[quizIndex];
   const total = quizQuestions.length;
 
-  // Update tabs
+  // Update tabs visually
   document.querySelectorAll('.quiz-tab').forEach(t => t.classList.remove('active'));
   if (!isMixedMode) {
-    const tabId = 'tab-' + q.type;
+    const tabId = 'tab-' + currentQuizMode;
     const tab = document.getElementById(tabId);
     if (tab) tab.classList.add('active');
   }
@@ -950,7 +1062,7 @@ function renderQuizQuestion() {
   optsEl.innerHTML = '';
   q.options.forEach(opt => {
     const btn = document.createElement('button');
-    btn.className = 'quiz-opt';
+    btn.className = 'quiz-opt'; // Clear any previous correct/wrong classes
     btn.textContent = opt;
     btn.onclick = () => answerQuiz(btn, opt, q);
     optsEl.appendChild(btn);
@@ -973,7 +1085,7 @@ function answerQuiz(btn, chosen, q) {
   });
 
   showFeedback(correct, q);
-  setTimeout(nextQuizQuestion, 1200);
+  autoAdvanceTimeout = setTimeout(nextQuizQuestion, 1200);
 }
 
 function showFeedback(correct, q) {
@@ -987,11 +1099,16 @@ function showFeedback(correct, q) {
 }
 
 function nextQuizQuestion() {
-  if (!quizAnswered) return; // Prevent manual skip if auto-advancing
+  if (!quizAnswered) return;
   quizIndex++;
   if (quizIndex >= quizQuestions.length) {
     finishQuiz();
   } else {
+    // If we are NOT in mixed mode, ensure the next question matches the current selected mode
+    if (!isMixedMode) {
+       const nextVocab = quizQuestions[quizIndex].vocab;
+       quizQuestions[quizIndex] = buildOneQuestion(nextVocab, currentQuizMode);
+    }
     renderQuizQuestion();
   }
 }
@@ -1006,7 +1123,7 @@ function finishQuiz() {
   document.getElementById('r-breakdown').textContent = `${pct}% correct`;
 
   const typeLabels = { 'en-ko':'EN→KO', 'ko-en':'KO→EN', 'fill':'Fill', 'mixed':'Mixed' };
-  STATE.sessions.unshift({ date: new Date().toLocaleDateString(), score: quizCorrect, total, type: typeLabels[lastQuizType] || lastQuizType });
+  STATE.sessions.unshift({ date: new Date().toLocaleDateString(), score: quizCorrect, total, type: typeLabels[isMixedMode ? 'mixed' : currentQuizMode] || currentQuizMode });
   if (STATE.sessions.length > 5) STATE.sessions.length = 5;
   saveState();
 }
@@ -1036,7 +1153,7 @@ function renderWeak() {
         <div class="weak-korean">${v.ko}</div>
         <div class="weak-english">${v.en}</div>
         <div class="weak-usage">📌 ${v.note}</div>
-        <div class="weak-example">${highlightWord(v.exs[0], v.w)}</div>
+        <div class="weak-example">${highlightWord(v.type === 'confusable' ? v.pair[0].ex : v.exs[0], v.w)}</div>
       </div>`;
   }).join('');
 }
@@ -1089,7 +1206,7 @@ function doSearch() {
     v.w.toLowerCase().includes(q) ||
     v.ko.includes(q) ||
     v.en.toLowerCase().includes(q) ||
-    v.note.toLowerCase().includes(q)
+    (v.note && v.note.toLowerCase().includes(q))
   );
   if (matches.length === 0) {
     res.innerHTML = '<div class="search-empty">No results found.</div>';
@@ -1100,8 +1217,8 @@ function doSearch() {
       <div class="search-word">${v.w}</div>
       <div class="search-korean">${v.ko}</div>
       <div class="search-english">${v.en}</div>
-      <div class="search-usage">📌 ${v.note}</div>
-      <div class="search-example">${highlightWord(v.exs[0], v.w)}</div>
+      <div class="search-usage">📌 ${v.note || ''}</div>
+      <div class="search-example">${highlightWord(v.type === 'confusable' ? v.pair[0].ex : v.exs[0], v.w)}</div>
     </div>`).join('');
 }
 
